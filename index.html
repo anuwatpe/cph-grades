@@ -187,6 +187,9 @@
                     <a id="term-sheet-link" target="_blank" rel="noopener" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-sky-600 text-white rounded-lg text-sm font-medium shadow-sm transition-colors whitespace-nowrap">
                         <i data-lucide="external-link" class="w-4 h-4"></i> ดูชีทเทอม 1/2569
                     </a>
+                    <a id="presentation-sheet-link" target="_blank" rel="noopener" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-medium whitespace-nowrap">
+                        <i data-lucide="calendar-clock" class="w-4 h-4"></i> ดูตารางนำเสนอ
+                    </a>
                 </div>
             </div>
 
@@ -260,7 +263,7 @@
                 </div>
             </div>
             <p id="status-note" class="hidden text-sm text-slate-500">
-                เครื่องหมาย – หมายถึงชีทไม่ได้ระบุสถานะ ร้อยละเทียบกับรายวิชาทั้งหมดตามตัวกรอง
+                เครื่องหมาย – หมายถึงไม่มีข้อมูลสถานะที่ยืนยันได้ ร้อยละเทียบกับรายวิชาทั้งหมดตามตัวกรอง
             </p>
 
             <!-- Grade Chart & Overall Progress -->
@@ -395,6 +398,18 @@
             term: '1/2569',
             url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTRwr1trfpQZZ0DH_59ppYyjyPOPpFWM5AS18hGEbDsWUy-crWotrxpfY121nlMvkW5KYVeaOSW0YU2/pub'
         };
+        const PRESENTATION_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRjwI_b5QntYe2plalNsUbn_h5d_owfRBqlzBAisgPxER_GMc5ghTbSF60bbEa_OoEF8SqH1gEAXg5r/pub?gid=1693281261&single=true';
+        const PRESENTATION_COURSE_ALIASES = new Map([
+            ['พลเมืองยุคใหม่เพื่อเพื่อการพัฒนาสังคมอย่างยั่งยืน', 'ge 25103'],
+            ['ศิลปะแห่งตนและการอยู่ร่วมกัน', 'ge 25201'],
+            ['ai in digital era', 'ge 25301'],
+            ['anatomy', '202300101'],
+            ['จุลชีววิทยาและปรสิต', '202300102'],
+            ['ปฐมพยาบาล', '202300221'],
+            ['การจัดการระบบสุขภาพ', '202300427']
+        ]);
+        const PRESENTATION_DATE = /^วัน(?:จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)?\s*(?:ที่\s*)?(\d{1,2}\s+\S+\s+\d{4})$/u;
+        const PRESENTATION_TIME = /^\d{1,2}:\d{2}(?:\s*[-–—]\s*\d{1,2}:\d{2})?$/;
         const GRADE_LABELS = ['A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'F', 'I'];
         const GRADE_FIELDS = [...GRADE_LABELS, 'Sum'];
         const TEACHER_FIELDS = ['ผู้รับผิดชอบวิชา', 'ผู้รับผิดชอบรายวิชา'];
@@ -422,6 +437,7 @@
         // Fetch Data on Load
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('term-sheet-link').href = `${TERM_SHEET.url}?output=html`;
+            document.getElementById('presentation-sheet-link').href = `${PRESENTATION_SHEET_URL}&output=html`;
             fetchData();
             
             // Setup Dropdown Toggles
@@ -499,14 +515,16 @@
             document.getElementById('error-state').classList.add('hidden');
             document.getElementById('dashboard-content').classList.add('hidden');
 
-            const [archive, semester] = await Promise.allSettled([
+            const [archive, semester, presentation] = await Promise.allSettled([
                 readCsv(ARCHIVE_CSV_URL, { header: true, transformHeader: header => header.trim() }).then(readArchiveCourses),
-                readCsv(`${TERM_SHEET.url}?output=csv`).then(readTermCourses)
+                readCsv(`${TERM_SHEET.url}?output=csv`).then(readTermCourses),
+                readCsv(`${PRESENTATION_SHEET_URL}&output=csv`).then(readPresentationSlots)
             ]);
             const errors = [];
             if (archive.status === 'rejected') errors.push(`ชีทภาคการศึกษาเดิม: ${archive.reason.message}`);
             if (semester.status === 'rejected') errors.push(`ชีทเทอม ${TERM_SHEET.term}: ${semester.reason.message}`);
-            if (errors.length === 2) {
+            if (presentation.status === 'rejected') errors.push(`ตารางนำเสนอ: ${presentation.reason.message}`);
+            if (archive.status === 'rejected' && semester.status === 'rejected') {
                 showError(errors.join(' | '));
                 return;
             }
@@ -517,6 +535,9 @@
                 ...archiveCourses.filter(course => termCourses.length === 0 || course.term !== TERM_SHEET.term),
                 ...termCourses
             ];
+            if (presentation.status === 'fulfilled') {
+                addPresentationSlots(courseData.filter(course => course.term === TERM_SHEET.term), presentation.value);
+            }
             document.getElementById('source-warning').classList.toggle('hidden', errors.length === 0);
             document.getElementById('source-warning-message').textContent = errors.join(' | ');
             renderDashboard();
@@ -612,6 +633,83 @@
             }
             if (courses.length === 0) throw new Error('ไม่พบข้อมูลรายวิชาในชีท');
             return courses;
+        }
+
+        function readPresentationSlots({ data }) {
+            const slots = [];
+            let date = '';
+            let columns = null;
+
+            for (const row of data) {
+                const cells = row.map(cell => cell.trim());
+                const dateCell = cells.find(cell => PRESENTATION_DATE.test(cell));
+                if (dateCell) {
+                    date = dateCell.match(PRESENTATION_DATE)[1];
+                    continue;
+                }
+
+                const nameColumn = cells.indexOf('รายวิชา');
+                const timeColumn = cells.indexOf('เวลา');
+                if (nameColumn >= 0 && timeColumn >= 0) {
+                    const yearColumn = cells.indexOf('ชั้นปี');
+                    const sameLayout = columns?.name === nameColumn && columns?.time === timeColumn;
+                    columns = {
+                        name: nameColumn,
+                        time: timeColumn,
+                        year: yearColumn >= 0 || !sameLayout ? yearColumn : columns.year
+                    };
+                    continue;
+                }
+
+                if (!columns || !date) continue;
+                const name = cells[columns.name] ?? '';
+                const time = cells[columns.time] ?? '';
+                if (!name || /^(?:พัก(?:เที่ยง|เบรก)?|ในเวลา|นอกเวลา|[-–—])$/.test(name) || !PRESENTATION_TIME.test(time)) continue;
+
+                const yearText = cells[columns.year] ?? '';
+                const years = yearText.match(/^(?:ชั้นปี(?:ที่)?\s*)?([1-4](?:\s*[,/]\s*[1-4])*)$/)?.[1];
+                if (yearText && !years) continue;
+                slots.push({ date, time: time.replace(/\s*[-–—]\s*/g, '–'), name, years: years ? years.match(/[1-4]/g) : [] });
+            }
+
+            if (!columns) throw new Error('ไม่พบหัวคอลัมน์รายวิชาและเวลา');
+            if (!date) throw new Error('ไม่พบวันที่ในตารางนำเสนอ');
+            return slots;
+        }
+
+        function normalizeCourseName(name) {
+            return name.normalize('NFKC').toLowerCase()
+                .replace(/\s*\((?:หลักสูตร[^)]*|\d+\s*คน[^)]*)\)\s*$/u, '')
+                .replace(/\s+หน่วยกิต\s+.*$/u, '')
+                .replace(/^วิชา\s*/u, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function addPresentationSlots(courses, slots) {
+            const catalog = courses.map(course => ({
+                course,
+                code: course.id.trim().toLowerCase().replace(/\s+/g, ' '),
+                name: normalizeCourseName(course.name)
+            }));
+
+            for (const { date, time, name, years } of slots) {
+                const normalizedName = normalizeCourseName(name);
+                const aliasCode = PRESENTATION_COURSE_ALIASES.get(normalizedName);
+                const codeMatches = catalog.filter(entry => entry.code === aliasCode || normalizedName.startsWith(`${entry.code} `));
+                const candidates = codeMatches.length ? codeMatches : catalog.filter(entry => entry.name === normalizedName);
+
+                for (const year of years.length ? years : [null]) {
+                    const matches = candidates.filter(entry => !year || entry.course.year === year);
+                    if (matches.length !== 1) continue;
+                    const { course } = matches[0];
+                    course.isScheduled = true;
+                    course.presentationSlots ??= [];
+                    if (!course.presentationSlots.some(slot => slot.date === date && slot.time === time)) {
+                        course.presentationSlots.push({ date, time });
+                    }
+                }
+            }
         }
 
         function parseStatus(raw) {
@@ -730,6 +828,7 @@
             const hasTermSheet = selectedCourses.some(item => item.term === TERM_SHEET.term);
             const hasArchive = selectedCourses.some(item => item.term !== TERM_SHEET.term);
             document.getElementById('term-sheet-link').classList.toggle('hidden', !hasTermSheet);
+            document.getElementById('presentation-sheet-link').classList.toggle('hidden', !hasTermSheet);
             document.getElementById('archive-sheet-link').classList.toggle('hidden', hasTermSheet && !hasArchive);
             updateDashboard();
             updateChart();
@@ -958,6 +1057,9 @@
                 
                 const g = item.grades;
                 const gradeText = grade => item.hasGrades ? (g[grade] ?? '–') : '–';
+                const scheduleHtml = item.presentationSlots?.length
+                    ? item.presentationSlots.map(({ date, time }) => `<span class="block whitespace-nowrap text-xs text-slate-600">${escapeHtml(date)}<br>${escapeHtml(time)}</span>`).join('')
+                    : getStatusIcon(item.isScheduled);
 
                 let categoryStatusHtml = '<span class="text-slate-300">-</span>';
                 const criteria = item.criteria;
@@ -980,7 +1082,7 @@
                     <td class="p-2 border-b border-slate-100 text-center">${categoryStatusHtml}</td>
                     
                     <!-- สถานะ -->
-                    <td class="p-1 border-b border-l border-slate-100 text-center">${getStatusIcon(item.isScheduled)}</td>
+                    <td class="p-1 border-b border-l border-slate-100 text-center space-y-1">${scheduleHtml}</td>
                     <td class="p-1 border-b border-slate-100 text-center">${getStatusIcon(item.isPresented)}</td>
                     <td class="p-1 border-b border-slate-100 text-center">${getStatusIcon(item.isSubmitted)}</td>
                     <td class="p-1 border-b border-slate-100 text-center">${getStatusIcon(item.isConfirmed)}</td>
