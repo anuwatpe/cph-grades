@@ -124,6 +124,10 @@
 
         <!-- Dashboard Content -->
         <div id="dashboard-content" class="hidden space-y-6">
+            <div id="source-warning" role="status" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p id="source-warning-message"></p>
+                <button type="button" onclick="fetchData()" class="mt-2 font-medium underline">ลองโหลดใหม่</button>
+            </div>
             
             <!-- Filter & Action Bar -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
@@ -176,10 +180,12 @@
                     </div>
                 </div>
                 
-                <div class="flex flex-col sm:flex-row items-center w-full md:w-auto">
-                    <!-- ปุ่มลงเวลาและอัพโหลดไฟล์ ย้ายมาไว้ตรงนี้ -->
-                    <a href="https://docs.google.com/spreadsheets/d/1ohlY8ZDdwLK4pJ6-fJJWYRCNKaK6TCJ4cGMInWF23dU/edit?usp=sharing" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-sky-600 text-white rounded-lg text-sm font-medium shadow-sm transition-colors whitespace-nowrap">
+                <div class="flex flex-col sm:flex-row flex-wrap items-center gap-2 w-full md:w-auto">
+                    <a id="archive-sheet-link" href="https://docs.google.com/spreadsheets/d/1ohlY8ZDdwLK4pJ6-fJJWYRCNKaK6TCJ4cGMInWF23dU/edit?usp=sharing" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-sky-600 text-white rounded-lg text-sm font-medium shadow-sm transition-colors whitespace-nowrap">
                         <i data-lucide="external-link" class="w-4 h-4"></i> ลงเวลาและส่งไฟล์เกรด (Excel)
+                    </a>
+                    <a id="term-sheet-link" target="_blank" rel="noopener" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-sky-600 text-white rounded-lg text-sm font-medium shadow-sm transition-colors whitespace-nowrap">
+                        <i data-lucide="external-link" class="w-4 h-4"></i> ดูชีทเทอม 1/2569
                     </a>
                 </div>
             </div>
@@ -228,7 +234,7 @@
                 <!-- Step 3: ส่งเกรด -->
                 <div class="glass-card p-6 rounded-2xl border-l-4 border-l-success flex items-start justify-between">
                     <div>
-                        <p class="text-sm font-medium text-slate-500 mb-1">ส่งไฟล์เกรดแล้ว</p>
+                        <p class="text-sm font-medium text-slate-500 mb-1">ส่งเกรดแล้ว</p>
                         <h3 class="text-3xl font-bold text-slate-800 flex items-baseline gap-2">
                             <span id="stat-submitted">0</span>
                             <span class="text-sm font-normal text-slate-400" id="stat-submitted-percent">(0%)</span>
@@ -253,6 +259,9 @@
                     </div>
                 </div>
             </div>
+            <p id="status-note" class="hidden text-sm text-slate-500">
+                เครื่องหมาย – หมายถึงชีทไม่ได้ระบุสถานะ ร้อยละเทียบกับรายวิชาทั้งหมดตามตัวกรอง
+            </p>
 
             <!-- Grade Chart & Overall Progress -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -265,7 +274,7 @@
                     <!-- แถบ 1: ส่งไฟล์เกรด -->
                     <div class="mb-5">
                         <div class="flex justify-between items-center text-sm mb-1">
-                            <span class="text-slate-600 font-medium">1. ส่งไฟล์เกรด (Excel)</span>
+                            <span class="text-slate-600 font-medium">1. ส่งเกรด</span>
                             <span class="font-bold text-success" id="progress-text-submitted">0%</span>
                         </div>
                         <div class="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -288,7 +297,7 @@
                 <!-- Grade Chart -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
                     <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <i data-lucide="bar-chart-2" class="w-5 h-5 text-indigo-500"></i> ภาพรวมผลการศึกษา (รายวิชาที่ส่งไฟล์เกรดแล้ว)
+                        <i data-lucide="bar-chart-2" class="w-5 h-5 text-indigo-500"></i> ภาพรวมผลการศึกษาที่มีข้อมูล
                     </h3>
                     <div class="relative h-64 w-full">
                         <canvas id="gradeChart"></canvas>
@@ -339,7 +348,7 @@
                                 <!-- Status -->
                                 <th class="p-1 font-medium text-center border-l border-slate-200">ลงเวลา</th>
                                 <th class="p-1 font-medium text-center">นำเสนอ</th>
-                                <th class="p-1 font-medium text-center">ส่งไฟล์เกรด<br>(Excel)</th>
+                                <th class="p-1 font-medium text-center">ส่งเกรด</th>
                                 <th class="p-1 font-medium text-center">ยืนยันเกรด<br>ในระบบ</th>
                                 <!-- Grades -->
                                 <th class="p-1 font-medium text-center border-l border-slate-200 bg-sky-50">A</th>
@@ -381,15 +390,20 @@
     </footer>
 
     <script>
-        // Data URL
-        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ62MSnhzdFz1LG2yd4nPGR9FMjnUAMSs1WCzEeixpjJTiSPeZHdqFNIlwaWokwyt3iVt7WdG5_kz6/pub?gid=486231050&single=true&output=csv';
+        const ARCHIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ62MSnhzdFz1LG2yd4nPGR9FMjnUAMSs1WCzEeixpjJTiSPeZHdqFNIlwaWokwyt3iVt7WdG5_kz6/pub?gid=486231050&single=true&output=csv';
+        const TERM_SHEET = {
+            term: '1/2569',
+            url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTRwr1trfpQZZ0DH_59ppYyjyPOPpFWM5AS18hGEbDsWUy-crWotrxpfY121nlMvkW5KYVeaOSW0YU2/pub'
+        };
         const GRADE_LABELS = ['A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'F', 'I'];
         const GRADE_FIELDS = [...GRADE_LABELS, 'Sum'];
         const TEACHER_FIELDS = ['ผู้รับผิดชอบวิชา', 'ผู้รับผิดชอบรายวิชา'];
-        const REQUIRED_CSV_FIELDS = [
+        const ARCHIVE_FIELDS = [
             'รหัสวิชา', 'ชื่อรายวิชา', 'ชั้นปี', 'ปีการศึกษา', 'ภาคการศึกษา', 'หมวดวิชา',
             'ลงเวลา', 'นำเสนอ', 'ส่งเกรด', 'ยืนยันเกรดในระบบ', ...GRADE_FIELDS
         ];
+        const TERM_FIELDS = ['รหัสวิชา', 'ชื่อวิชา', 'หมวดวิชา', 'ผู้รับผิดชอบวิชา', 'Present', 'Submit', ...GRADE_FIELDS];
+        const YEAR_SECTION = /^ปี\s*([1-4])\s*\([^)]*\)\s*รายวิชา\s+(\d+\/\d{4})/;
 
         // State
         let courseData = [];
@@ -407,6 +421,7 @@
 
         // Fetch Data on Load
         document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('term-sheet-link').href = `${TERM_SHEET.url}?output=html`;
             fetchData();
             
             // Setup Dropdown Toggles
@@ -478,24 +493,132 @@
             });
         }
 
-        function fetchData() {
-            // Show loading
+        async function fetchData() {
             document.getElementById('loaded-at').textContent = 'กำลังโหลดข้อมูล...';
             document.getElementById('loading-state').classList.remove('hidden');
             document.getElementById('error-state').classList.add('hidden');
             document.getElementById('dashboard-content').classList.add('hidden');
 
-            Papa.parse(CSV_URL, {
-                download: true,
-                header: true,
-                skipEmptyLines: 'greedy',
-                transformHeader: header => header.trim(),
-                complete: processData,
-                error: function(err) {
-                    console.error("Error fetching CSV:", err);
-                    showError("เกิดข้อผิดพลาดในการโหลดข้อมูล: " + err.message);
-                }
+            const [archive, semester] = await Promise.allSettled([
+                readCsv(ARCHIVE_CSV_URL, { header: true, transformHeader: header => header.trim() }).then(readArchiveCourses),
+                readCsv(`${TERM_SHEET.url}?output=csv`).then(readTermCourses)
+            ]);
+            const errors = [];
+            if (archive.status === 'rejected') errors.push(`ชีทภาคการศึกษาเดิม: ${archive.reason.message}`);
+            if (semester.status === 'rejected') errors.push(`ชีทเทอม ${TERM_SHEET.term}: ${semester.reason.message}`);
+            if (errors.length === 2) {
+                showError(errors.join(' | '));
+                return;
+            }
+
+            const archiveCourses = archive.status === 'fulfilled' ? archive.value : [];
+            const termCourses = semester.status === 'fulfilled' ? semester.value : [];
+            courseData = [
+                ...archiveCourses.filter(course => termCourses.length === 0 || course.term !== TERM_SHEET.term),
+                ...termCourses
+            ];
+            document.getElementById('source-warning').classList.toggle('hidden', errors.length === 0);
+            document.getElementById('source-warning-message').textContent = errors.join(' | ');
+            renderDashboard();
+        }
+
+        function readCsv(url, options = {}) {
+            return new Promise((resolve, reject) => {
+                Papa.parse(url, {
+                    download: true,
+                    delimiter: ',',
+                    skipEmptyLines: 'greedy',
+                    ...options,
+                    complete: results => {
+                        if (results.errors.length > 0) {
+                            console.error('Error parsing CSV:', results.errors);
+                            reject(new Error('รูปแบบ CSV ไม่ถูกต้อง กรุณาตรวจสอบแถวในชีท'));
+                        } else {
+                            resolve(results);
+                        }
+                    },
+                    error: err => {
+                        console.error('Error fetching CSV:', err);
+                        reject(new Error('โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ'));
+                    }
+                });
             });
+        }
+
+        function readArchiveCourses({ data, meta }) {
+            const fields = meta.fields ?? [];
+            const missingFields = ARCHIVE_FIELDS.filter(field => !fields.includes(field));
+            if (!TEACHER_FIELDS.some(field => fields.includes(field))) {
+                missingFields.push(TEACHER_FIELDS.join(' หรือ '));
+            }
+            if (missingFields.length > 0) {
+                throw new Error(`ไม่พบหัวคอลัมน์ ${missingFields.join(', ')}`);
+            }
+
+            return data.filter(row => row['ชื่อรายวิชา']?.trim()).map(row => {
+                const academicYear = row['ปีการศึกษา']?.trim();
+                const semester = row['ภาคการศึกษา']?.trim();
+                return withGrades({
+                    id: row['รหัสวิชา'] || '-',
+                    name: row['ชื่อรายวิชา'],
+                    year: row['ชั้นปี']?.trim() || '-',
+                    term: academicYear && semester ? `${semester}/${academicYear}` : '-',
+                    teacher: TEACHER_FIELDS.map(field => row[field]).find(Boolean) || '-',
+                    category: row['หมวดวิชา'] || '-',
+                    isScheduled: parseStatus(row['ลงเวลา']) === true,
+                    isPresented: parseStatus(row['นำเสนอ']) === true,
+                    isSubmitted: parseStatus(row['ส่งเกรด']) === true,
+                    isConfirmed: parseStatus(row['ยืนยันเกรดในระบบ']) === true
+                }, row);
+            });
+        }
+
+        function readTermCourses({ data }) {
+            const rows = data.map(row => row.map(value => value.trim()));
+            const headerIndex = rows.findIndex(row => row.includes('รหัสวิชา') && row.includes('ชื่อวิชา'));
+            if (headerIndex < 0) throw new Error('ไม่พบแถวหัวตารางรายวิชา');
+
+            const header = rows[headerIndex];
+            const columns = TERM_FIELDS.map(field => [field, header.indexOf(field)]);
+            const missingFields = columns.filter(([, index]) => index < 0).map(([field]) => field);
+            if (missingFields.length > 0) throw new Error(`ไม่พบหัวคอลัมน์ ${missingFields.join(', ')}`);
+
+            const courses = [];
+            let year = null;
+            for (const cells of rows.slice(headerIndex + 1)) {
+                const yearSection = cells.find(cell => YEAR_SECTION.test(cell));
+                if (yearSection) {
+                    const [, sectionYear, sectionTerm] = yearSection.match(YEAR_SECTION);
+                    if (sectionTerm !== TERM_SHEET.term) throw new Error(`พบข้อมูลของเทอม ${sectionTerm} ในชีทเทอม ${TERM_SHEET.term}`);
+                    year = sectionYear;
+                    continue;
+                }
+
+                const row = Object.fromEntries(columns.map(([field, index]) => [field, cells[index] ?? '']));
+                const id = row['รหัสวิชา'];
+                const name = row['ชื่อวิชา'];
+                if (!id && !name) continue;
+                if (!year || !id || !name) throw new Error('พบรายวิชาที่ระบุชั้นปี รหัสวิชา หรือชื่อวิชาไม่ครบ');
+
+                courses.push(withGrades({
+                    id, name, year, term: TERM_SHEET.term,
+                    teacher: row['ผู้รับผิดชอบวิชา'] || '-',
+                    category: row['หมวดวิชา'] || '-',
+                    isScheduled: null,
+                    isPresented: parseStatus(row.Present),
+                    isSubmitted: parseStatus(row.Submit),
+                    isConfirmed: null
+                }, row, true));
+            }
+            if (courses.length === 0) throw new Error('ไม่พบข้อมูลรายวิชาในชีท');
+            return courses;
+        }
+
+        function parseStatus(raw) {
+            const value = String(raw ?? '').trim().toLowerCase();
+            if (value === 'true' || value === 'yes') return true;
+            if (value === 'false' || value === 'no') return false;
+            return null;
         }
 
         function parseGradeCount(raw) {
@@ -504,9 +627,17 @@
             return /^\d+$/.test(value) && Number.isSafeInteger(count) ? count : null;
         }
 
-        function getProfessionalCriteria({ category, isSubmitted, grades }) {
+        function withGrades(course, row, useAvailableGrades = false) {
+            const grades = Object.fromEntries(GRADE_FIELDS.map(field => [field, parseGradeCount(row[field])]));
+            const hasGrades = course.isSubmitted || (useAvailableGrades && GRADE_FIELDS.some(field => grades[field] > 0));
+            const result = { ...course, grades, hasGrades };
+            result.criteria = getProfessionalCriteria(result);
+            return result;
+        }
+
+        function getProfessionalCriteria({ category, hasGrades, grades }) {
             if (category.trim() !== 'วิชาชีพ') return null;
-            if (!isSubmitted) return { status: 'pending', label: 'รอเกรด' };
+            if (!hasGrades) return { status: 'pending', label: 'รอเกรด' };
 
             if (GRADE_FIELDS.some(field => grades[field] === null)) {
                 return { status: 'pending', label: 'ข้อมูลเกรดไม่ครบหรือไม่ถูกต้อง' };
@@ -524,50 +655,8 @@
             return { status: 'passed' };
         }
 
-        function processData({ data, errors, meta }) {
-            const fields = meta.fields ?? [];
-            const missingFields = REQUIRED_CSV_FIELDS.filter(field => !fields.includes(field));
-            if (!TEACHER_FIELDS.some(field => fields.includes(field))) {
-                missingFields.push(TEACHER_FIELDS.join(' หรือ '));
-            }
-            if (missingFields.length > 0) {
-                showError(`ไม่พบหัวคอลัมน์ใน Google Sheets ได้แก่ ${missingFields.join(', ')}`);
-                return;
-            }
-            if (errors.length > 0) {
-                console.error('Error parsing CSV:', errors);
-                showError('รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง กรุณาตรวจสอบแถวในชีทแล้วลองใหม่');
-                return;
-            }
-
+        function renderDashboard() {
             try {
-                // Map and clean data based on headers
-                courseData = data.filter(row => row['ชื่อรายวิชา'] && row['ชื่อรายวิชา'].trim() !== '').map(row => {
-                    const academicYear = row['ปีการศึกษา'] || '-';
-                    const semester = row['ภาคการศึกษา'] || '-';
-                    const term = (academicYear !== '-' && semester !== '-') ? `${semester}/${academicYear}` : '-';
-
-                    const course = {
-                        id: row['รหัสวิชา'] || '-',
-                        name: row['ชื่อรายวิชา'] || 'ไม่มีชื่อ',
-                        year: row['ชั้นปี'] || '-',
-                        term: term,
-                        teacher: TEACHER_FIELDS.map(field => row[field]).find(Boolean) || '-',
-                        category: row['หมวดวิชา'] || '-',
-                        isScheduled: String(row['ลงเวลา']).trim().toUpperCase() === 'TRUE',
-                        isPresented: String(row['นำเสนอ']).trim().toUpperCase() === 'TRUE',
-                        // ตอนนี้ให้ดึงคอลัมน์ "ส่งเกรด" มาเก็บเป็น isSubmitted
-                        isSubmitted: String(row['ส่งเกรด']).trim().toUpperCase() === 'TRUE',
-                        // และดึงคอลัมน์ "ยืนยันเกรดในระบบ" มาเก็บเป็น isConfirmed
-                        isConfirmed: String(row['ยืนยันเกรดในระบบ']).trim().toUpperCase() === 'TRUE',
-                        grades: Object.fromEntries(
-                            GRADE_FIELDS.map(field => [field, parseGradeCount(row[field])])
-                        )
-                    };
-                    course.criteria = getProfessionalCriteria(course);
-                    return course;
-                });
-
                 // Populate Term Dropdown dynamically
                 let terms = [...new Set(courseData.map(item => item.term).filter(t => t !== '-'))];
                 
@@ -601,10 +690,11 @@
                 `;
                 terms.forEach(term => {
                     const isChecked = selectedTerms.includes(term) ? 'checked' : '';
+                    const safeTerm = escapeHtml(term);
                     termHtml += `
                         <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 rounded cursor-pointer text-sm">
-                            <input type="checkbox" class="term-cb rounded border-slate-300 text-primary focus:ring-primary" value="${term}" ${isChecked}>
-                            <span>ภาคเรียนที่ ${term}</span>
+                            <input type="checkbox" class="term-cb rounded border-slate-300 text-primary focus:ring-primary" value="${safeTerm}" ${isChecked}>
+                            <span>ภาคเรียนที่ ${safeTerm}</span>
                         </label>
                     `;
                 });
@@ -635,11 +725,12 @@
         }
 
         function applyFilters() {
-            filteredData = courseData.filter(item => {
-                const matchTerm = selectedTerms.length === 0 || selectedTerms.includes(item.term);
-                const matchYear = selectedYears.length === 0 || selectedYears.includes(item.year);
-                return matchTerm && matchYear;
-            });
+            const selectedCourses = courseData.filter(item => selectedTerms.length === 0 || selectedTerms.includes(item.term));
+            filteredData = selectedCourses.filter(item => selectedYears.length === 0 || selectedYears.includes(item.year));
+            const hasTermSheet = selectedCourses.some(item => item.term === TERM_SHEET.term);
+            const hasArchive = selectedCourses.some(item => item.term !== TERM_SHEET.term);
+            document.getElementById('term-sheet-link').classList.toggle('hidden', !hasTermSheet);
+            document.getElementById('archive-sheet-link').classList.toggle('hidden', hasTermSheet && !hasArchive);
             updateDashboard();
             updateChart();
             renderTable();
@@ -647,49 +738,41 @@
 
         function updateDashboard() {
             const total = filteredData.length;
-            const scheduled = filteredData.filter(item => item.isScheduled).length;
-            const presented = filteredData.filter(item => item.isPresented).length;
-            const submitted = filteredData.filter(item => item.isSubmitted).length;
-            const confirmed = filteredData.filter(item => item.isConfirmed).length;
-
-            // Calculate percentages
-            const getPercent = (val) => total > 0 ? Math.round((val / total) * 100) : 0;
-
-            const submittedPercent = getPercent(submitted);
-            const confirmedPercent = getPercent(confirmed);
-
-            // Update DOM Elements for top cards
             animateValue('stat-total', total);
-            
-            document.getElementById('stat-scheduled').textContent = scheduled;
-            document.getElementById('stat-scheduled-percent').textContent = `(${getPercent(scheduled)}%)`;
-            
-            document.getElementById('stat-presented').textContent = presented;
-            document.getElementById('stat-presented-percent').textContent = `(${getPercent(presented)}%)`;
-            
-            document.getElementById('stat-submitted').textContent = submitted;
-            document.getElementById('stat-submitted-percent').textContent = `(${submittedPercent}%)`;
 
-            document.getElementById('stat-confirmed').textContent = confirmed;
-            document.getElementById('stat-confirmed-percent').textContent = `(${confirmedPercent}%)`;
+            const statusFields = {
+                scheduled: 'isScheduled',
+                presented: 'isPresented',
+                submitted: 'isSubmitted',
+                confirmed: 'isConfirmed'
+            };
+            let hasMissingStatus = false;
+            for (const [key, field] of Object.entries(statusFields)) {
+                const known = filteredData.filter(item => item[field] !== null);
+                const count = known.filter(item => item[field] === true).length;
+                const noStatusData = total > 0 && known.length === 0;
+                const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+                const percentText = noStatusData ? '–' : `${percent}%`;
 
-            // Update Dual Progress Bars
-            // แถบ 1: ส่งไฟล์เกรด (สีเขียว success)
-            document.getElementById('progress-bar-submitted').style.width = `${submittedPercent}%`;
-            document.getElementById('progress-text-submitted').textContent = `${submittedPercent}%`;
-            
-            // แถบ 2: ยืนยันเกรดในระบบ (สีม่วง)
-            document.getElementById('progress-bar-confirmed').style.width = `${confirmedPercent}%`;
-            document.getElementById('progress-text-confirmed').textContent = `${confirmedPercent}%`;
+                hasMissingStatus ||= known.length < total;
+                document.getElementById(`stat-${key}`).textContent = noStatusData ? '–' : count;
+                document.getElementById(`stat-${key}-percent`).textContent = noStatusData ? '' : `(${percentText})`;
+
+                const progressBar = document.getElementById(`progress-bar-${key}`);
+                if (progressBar) {
+                    progressBar.style.width = `${percent}%`;
+                    document.getElementById(`progress-text-${key}`).textContent = percentText;
+                }
+            }
+            document.getElementById('status-note').classList.toggle('hidden', !hasMissingStatus);
         }
 
         function updateChart() {
             const ctx = document.getElementById('gradeChart').getContext('2d');
             
-            // สรุปยอดรวมเกรดเฉพาะวิชาที่ส่งไฟล์เกรด (Excel) แล้ว
-            const submittedCourses = filteredData.filter(item => item.isSubmitted);
+            const gradedCourses = filteredData.filter(item => item.hasGrades);
             const dataValues = GRADE_LABELS.map(grade =>
-                submittedCourses.reduce((sum, item) => sum + (item.grades[grade] ?? 0), 0)
+                gradedCourses.reduce((sum, item) => sum + (item.grades[grade] ?? 0), 0)
             );
 
             if (gradeChartInstance) {
@@ -851,6 +934,11 @@
             return total > 0 ? (count / total) * 100 : null;
         }
 
+        function escapeHtml(value) {
+            const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return value.replace(/[&<>"']/g, character => entities[character]);
+        }
+
         function renderTable() {
             const tbody = document.getElementById('table-body');
             const emptyState = document.getElementById('empty-table-state');
@@ -869,7 +957,7 @@
                 tr.className = "hover:bg-slate-50 transition-colors group";
                 
                 const g = item.grades;
-                const gradeText = grade => item.isSubmitted ? (g[grade] ?? '–') : '–';
+                const gradeText = grade => item.hasGrades ? (g[grade] ?? '–') : '–';
 
                 let categoryStatusHtml = '<span class="text-slate-300">-</span>';
                 const criteria = item.criteria;
@@ -884,11 +972,11 @@
 
                 // ปรับขนาดของแต่ละ column ลงเพื่อให้แสดงผลกระชับขึ้น
                 tr.innerHTML = `
-                    <td class="p-2 border-b border-slate-100 text-xs font-medium text-slate-700 whitespace-nowrap">${item.id}</td>
-                    <td class="p-2 border-b border-slate-100 text-sm text-slate-800 break-words max-w-[200px]">${item.name}</td>
-                    <td class="p-2 border-b border-slate-100 text-xs text-slate-500 text-center">${item.term !== '-' ? item.term : '-'}</td>
-                    <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center break-words max-w-[120px]">${item.teacher}</td>
-                    <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center whitespace-nowrap">${item.category}</td>
+                    <td class="p-2 border-b border-slate-100 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(item.id)}</td>
+                    <td class="p-2 border-b border-slate-100 text-sm text-slate-800 break-words max-w-[200px]">${escapeHtml(item.name)}</td>
+                    <td class="p-2 border-b border-slate-100 text-xs text-slate-500 text-center">${escapeHtml(item.term)}</td>
+                    <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center break-words max-w-[120px]">${escapeHtml(item.teacher)}</td>
+                    <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center whitespace-nowrap">${escapeHtml(item.category)}</td>
                     <td class="p-2 border-b border-slate-100 text-center">${categoryStatusHtml}</td>
                     
                     <!-- สถานะ -->
@@ -905,8 +993,8 @@
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('C')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('D+')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('D')}</td>
-                    <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs ${item.isSubmitted && g.F > 0 ? 'text-danger font-bold' : ''}">${gradeText('F')}</td>
-                    <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs ${item.isSubmitted && g.I > 0 ? 'text-warning font-bold' : ''}">${gradeText('I')}</td>
+                    <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs ${item.hasGrades && g.F > 0 ? 'text-danger font-bold' : ''}">${gradeText('F')}</td>
+                    <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs ${item.hasGrades && g.I > 0 ? 'text-warning font-bold' : ''}">${gradeText('I')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-100/50 text-xs font-bold text-slate-700">${gradeText('Sum')}</td>
                 `;
                 tbody.appendChild(tr);
@@ -917,6 +1005,9 @@
         }
 
         function getStatusIcon(status) {
+            if (status === null) {
+                return '<span class="text-slate-400" title="ชีทไม่ได้ระบุสถานะ">–</span>';
+            }
             if (status) {
                 return `<div class="flex justify-center"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i></div>`;
             } else {
