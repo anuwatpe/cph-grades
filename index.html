@@ -47,7 +47,6 @@
 
     <!-- Chart.js สำหรับวาดกราฟ -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
 
     <style>
         body { font-family: 'Kanit', sans-serif; background-color: #f8fafc; }
@@ -73,15 +72,6 @@
         .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .table-container::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* ศูนย์กลางของ Donut chart */
-        .donut-inner-text {
-            position: absolute;
-            top: 45%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            pointer-events: none; /* เพื่อไม่ให้บัง Tooltip */
-        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -314,16 +304,18 @@
                             <i data-lucide="check-square" class="w-5 h-5 text-emerald-500"></i> สรุปเกณฑ์วิชาชีพ
                         </h3>
                     </div>
-                    <p class="text-xs text-slate-500 mb-2">(เกรดตั้งแต่เกรด C ขึ้นไป)</p>
-                    
-                    <div class="relative flex-grow w-full min-h-[180px]">
-                        <!-- ตัวหนังสือตรงกลางโดนัท -->
-                        <div class="donut-inner-text">
-                            <span id="donut-center-percent" class="text-3xl font-bold text-emerald-500 block">0%</span>
-                            <span class="text-xs text-slate-500">ผ่าน / วิชาชีพทั้งหมด</span>
+                    <p class="text-sm text-slate-600">เกณฑ์ผ่านคือเกรด C ขึ้นไป</p>
+
+                    <div class="relative mx-auto mt-3 aspect-square w-full max-w-[11rem]" aria-hidden="true">
+                        <div class="absolute inset-0">
+                            <canvas id="criteriaChart"></canvas>
                         </div>
-                        <canvas id="criteriaChart"></canvas>
+                        <div class="pointer-events-none absolute inset-0 grid place-items-center">
+                            <span id="donut-center-percent" class="text-3xl font-bold leading-none tabular-nums text-emerald-700">–</span>
+                        </div>
                     </div>
+                    <p id="criteria-summary" class="mt-2 text-center text-sm font-medium text-slate-700"></p>
+                    <ul id="criteria-breakdown" role="list" class="mt-4 divide-y divide-slate-200 border-t border-slate-200"></ul>
                 </div>
             </div>
 
@@ -412,6 +404,11 @@
         const PRESENTATION_TIME = /^\d{1,2}:\d{2}(?:\s*[-–—]\s*\d{1,2}:\d{2})?$/;
         const GRADE_LABELS = ['A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'F', 'I'];
         const GRADE_FIELDS = [...GRADE_LABELS, 'Sum'];
+        const CRITERIA_STATUSES = [
+            { key: 'passed', label: 'ผ่าน', color: '#047857' },
+            { key: 'failed', label: 'ไม่ผ่าน', color: '#dc2626' },
+            { key: 'pending', label: 'รอผลสรุป', color: '#64748b' }
+        ];
         const TEACHER_FIELDS = ['ผู้รับผิดชอบวิชา', 'ผู้รับผิดชอบรายวิชา'];
         const ARCHIVE_FIELDS = [
             'รหัสวิชา', 'ชื่อรายวิชา', 'ชั้นปี', 'ปีการศึกษา', 'ภาคการศึกษา', 'หมวดวิชา',
@@ -427,9 +424,6 @@
         let selectedYears = [];
         let gradeChartInstance = null;
         let criteriaChartInstance = null;
-
-        // Register ChartDataLabels plugin
-        Chart.register(ChartDataLabels);
 
         // Initialize Icons
         lucide.createIcons();
@@ -910,8 +904,7 @@
                             tooltip: {
                                 titleFont: { family: 'Kanit' },
                                 bodyFont: { family: 'Kanit' }
-                            },
-                            datalabels: { display: false } // ปิด datalabels ในกราฟแท่ง
+                            }
                         },
                         scales: {
                             y: {
@@ -933,12 +926,30 @@
                 if (criteria) criteriaCounts[criteria.status]++;
             });
 
-            const { passed, failed, pending } = criteriaCounts;
-            const criteriaDataValues = [passed, failed, pending];
+            const criteriaDataValues = CRITERIA_STATUSES.map(({ key }) => criteriaCounts[key]);
+            const total = criteriaDataValues.reduce((sum, count) => sum + count, 0);
+            const { passed } = criteriaCounts;
             const passRate = getCriteriaPercentage(passed, criteriaDataValues);
             document.getElementById('donut-center-percent').textContent = passRate === null
                 ? '–'
                 : `${Math.round(passRate)}%`;
+            document.getElementById('criteria-summary').textContent = total > 0
+                ? `ผ่าน ${passed} จาก ${total} วิชา`
+                : 'ไม่มีรายวิชาชีพตามตัวกรอง';
+            document.getElementById('criteria-breakdown').innerHTML = CRITERIA_STATUSES.map(({ key, label, color }) => {
+                const count = criteriaCounts[key];
+                const percent = getCriteriaPercentage(count, criteriaDataValues);
+                return `
+                    <li class="flex items-center justify-between gap-2 py-2 text-sm">
+                        <span class="flex min-w-0 items-center gap-2 text-slate-700">
+                            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: ${color}"></span>
+                            <span class="break-words">${label}</span>
+                        </span>
+                        <span class="shrink-0 whitespace-nowrap tabular-nums text-slate-700">
+                            ${count} วิชา <strong class="font-semibold text-slate-900">${percent === null ? '–' : `${Math.round(percent)}%`}</strong>
+                        </span>
+                    </li>`;
+            }).join('');
 
             if (criteriaChartInstance) {
                 criteriaChartInstance.data.datasets[0].data = criteriaDataValues;
@@ -947,14 +958,10 @@
                 criteriaChartInstance = new Chart(ctxCriteria, {
                     type: 'doughnut',
                     data: {
-                        labels: ['ผ่าน', 'ไม่ผ่าน', 'รอผลสรุป'],
+                        labels: CRITERIA_STATUSES.map(({ label }) => label),
                         datasets: [{
                             data: criteriaDataValues,
-                            backgroundColor: [
-                                '#10b981', // ผ่าน (Emerald)
-                                '#ef4444', // ไม่ผ่าน (Red)
-                                '#cbd5e1'  // รอเกรด (Slate)
-                            ],
+                            backgroundColor: CRITERIA_STATUSES.map(({ color }) => color),
                             borderWidth: 2,
                             borderColor: '#ffffff',
                             hoverOffset: 4
@@ -963,38 +970,9 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        layout: {
-                            padding: { bottom: 10 }
-                        },
+                        layout: { padding: 4 },
                         plugins: {
-                            legend: { 
-                                position: 'bottom',
-                                labels: { 
-                                    font: { family: 'Kanit', size: 12 }, 
-                                    usePointStyle: true, 
-                                    padding: 15,
-                                    generateLabels: (chart) => {
-                                        // ปรับแต่งคำอธิบายใต้กราฟให้แสดงจำนวนด้วย
-                                        const data = chart.data;
-                                        if (data.labels.length && data.datasets.length) {
-                                            return data.labels.map((label, i) => {
-                                                const meta = chart.getDatasetMeta(0);
-                                                const style = meta.controller.getStyle(i);
-                                                const value = data.datasets[0].data[i];
-                                                return {
-                                                    text: `${label} (${value})`,
-                                                    fillStyle: style.backgroundColor,
-                                                    strokeStyle: style.borderColor,
-                                                    lineWidth: style.borderWidth,
-                                                    hidden: isNaN(value) || meta.data[i].hidden,
-                                                    index: i
-                                                };
-                                            });
-                                        }
-                                        return [];
-                                    }
-                                }
-                            },
+                            legend: { display: false },
                             tooltip: {
                                 titleFont: { family: 'Kanit' },
                                 bodyFont: { family: 'Kanit' },
@@ -1004,25 +982,9 @@
                                         return `${label}: ${raw} วิชา (${(percentage ?? 0).toFixed(1)}%)`;
                                     }
                                 }
-                            },
-                            // ตั้งค่าการแสดงตัวเลข/ร้อยละ บนกราฟโดนัท
-                            datalabels: {
-                                color: '#ffffff',
-                                font: {
-                                    family: 'Kanit',
-                                    weight: 'bold',
-                                    size: 13
-                                },
-                                formatter: (value, { dataset }) => {
-                                    if (value === 0) return null;
-                                    return `${Math.round(getCriteriaPercentage(value, dataset.data))}%`;
-                                },
-                                // ปรับเงาให้ตัวหนังสืออ่านง่ายขึ้นถ้าอยู่บนพื้นหลังอ่อน
-                                textShadowBlur: 4,
-                                textShadowColor: 'rgba(0,0,0,0.5)'
                             }
                         },
-                        cutout: '65%'
+                        cutout: '70%'
                     }
                 });
             }
