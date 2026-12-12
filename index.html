@@ -120,9 +120,17 @@
             </div>
             
             <!-- Filter & Action Bar -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+            <div class="flex flex-col lg:flex-row lg:flex-wrap justify-between items-start lg:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:flex-wrap items-center gap-2 w-full lg:w-auto">
                     <i data-lucide="filter" class="w-5 h-5 text-slate-400 hidden sm:block"></i>
+                    <div class="relative w-full sm:w-auto">
+                        <select id="track-filter" aria-label="รูปแบบการศึกษา" class="w-full appearance-none border border-slate-200 rounded-lg pl-3 pr-10 py-2 text-sm bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+                            <option value="all">ปกติและนอกเวลา</option>
+                            <option value="regular">ภาคปกติ</option>
+                            <option value="evening">ภาคนอกเวลา</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="absolute top-1/2 -translate-y-1/2 right-3 w-4 h-4 text-slate-400 pointer-events-none"></i>
+                    </div>
                     
                     <!-- Term Dropdown (Multi-select) -->
                     <div class="relative w-full sm:w-auto" id="term-dropdown-wrapper">
@@ -170,12 +178,9 @@
                     </div>
                 </div>
                 
-                <div class="flex flex-col sm:flex-row flex-wrap items-center gap-2 w-full md:w-auto">
+                <div class="flex flex-col sm:flex-row flex-wrap items-center gap-2 w-full lg:w-auto" id="source-links">
                     <a id="archive-sheet-link" href="https://docs.google.com/spreadsheets/d/1ohlY8ZDdwLK4pJ6-fJJWYRCNKaK6TCJ4cGMInWF23dU/edit?usp=sharing" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-sky-600 text-white rounded-lg text-sm font-medium shadow-sm transition-colors whitespace-nowrap">
                         <i data-lucide="external-link" class="w-4 h-4"></i> ลงเวลาและส่งไฟล์เกรด (Excel)
-                    </a>
-                    <a id="term-sheet-link" target="_blank" rel="noopener" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-sky-600 text-white rounded-lg text-sm font-medium shadow-sm transition-colors whitespace-nowrap">
-                        <i data-lucide="external-link" class="w-4 h-4"></i> ดูชีทเทอม 1/2569
                     </a>
                     <a id="presentation-sheet-link" target="_blank" rel="noopener" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-medium whitespace-nowrap">
                         <i data-lucide="calendar-clock" class="w-4 h-4"></i> ดูตารางนำเสนอ
@@ -253,6 +258,7 @@
                 </div>
             </div>
             <p id="status-note" class="hidden text-sm text-slate-500">
+                <span id="schedule-note" class="hidden">ยอดลงเวลาเทอม 1/2569 นับเฉพาะวิชาที่จับคู่กับตารางนำเสนอในภาคเดียวกันได้</span>
                 เครื่องหมาย – หมายถึงไม่มีข้อมูลสถานะที่ยืนยันได้ ร้อยละเทียบกับรายวิชาทั้งหมดตามตัวกรอง
             </p>
 
@@ -321,10 +327,11 @@
 
             <!-- Data Table -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div class="p-5 border-b border-slate-100 flex flex-wrap gap-2 justify-between items-center bg-slate-50/50">
                     <h3 class="text-lg font-semibold flex items-center gap-2">
                         <i data-lucide="list" class="w-5 h-5 text-slate-500"></i> รายการสถานะและผลการศึกษารายวิชา
                     </h3>
+                    <span id="track-counts" class="text-sm text-slate-600" aria-live="polite"></span>
                 </div>
                 <div class="overflow-x-auto table-container">
                     <table class="w-full text-left border-collapse min-w-[1000px]">
@@ -332,7 +339,7 @@
                             <tr class="bg-slate-100 text-slate-600 text-sm border-b border-slate-200">
                                 <th class="p-2 font-medium align-middle" rowspan="2">รหัสวิชา</th>
                                 <th class="p-2 font-medium align-middle" rowspan="2">ชื่อรายวิชา</th>
-                                <th class="p-2 font-medium align-middle text-center" rowspan="2">ภาค/ปี</th>
+                                <th class="p-2 font-medium align-middle text-center" rowspan="2">ภาคเรียน/ปี</th>
                                 <th class="p-2 font-medium align-middle text-center" rowspan="2">ผู้รับผิดชอบ</th>
                                 <th class="p-2 font-medium align-middle text-center" rowspan="2">หมวดวิชา</th>
                                 <th class="p-2 font-medium align-middle text-center" rowspan="2">เกณฑ์วิชาชีพ<br><span class="text-xs text-slate-400 font-normal">(>= C)</span></th>
@@ -386,10 +393,18 @@
 
     <script>
         const ARCHIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTZ62MSnhzdFz1LG2yd4nPGR9FMjnUAMSs1WCzEeixpjJTiSPeZHdqFNIlwaWokwyt3iVt7WdG5_kz6/pub?gid=486231050&single=true&output=csv';
-        const TERM_SHEET = {
-            term: '1/2569',
-            url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTRwr1trfpQZZ0DH_59ppYyjyPOPpFWM5AS18hGEbDsWUy-crWotrxpfY121nlMvkW5KYVeaOSW0YU2/pub'
-        };
+        const TRACK_LABELS = { regular: 'ภาคปกติ', evening: 'ภาคนอกเวลา' };
+        const TERM_SHEETS = [
+            {
+                term: '1/2569', track: 'regular',
+                url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTRwr1trfpQZZ0DH_59ppYyjyPOPpFWM5AS18hGEbDsWUy-crWotrxpfY121nlMvkW5KYVeaOSW0YU2/pub?output=csv'
+            },
+            {
+                term: '1/2569', track: 'evening',
+                url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTv4H7Zob0MlFrFSxHmXxxPtycRRyft7sVNszgmNlmpkEXkaxucVDmuP2-V-7qzd-J7wTtC7zIvd0hW/pub?output=csv'
+            }
+        ];
+        const PRESENTATION_TERM = '1/2569';
         const PRESENTATION_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRjwI_b5QntYe2plalNsUbn_h5d_owfRBqlzBAisgPxER_GMc5ghTbSF60bbEa_OoEF8SqH1gEAXg5r/pub?gid=1693281261&single=true';
         const PRESENTATION_COURSE_ALIASES = new Map([
             ['พลเมืองยุคใหม่เพื่อเพื่อการพัฒนาสังคมอย่างยั่งยืน', 'ge 25103'],
@@ -398,6 +413,7 @@
             ['anatomy', '202300101'],
             ['จุลชีววิทยาและปรสิต', '202300102'],
             ['ปฐมพยาบาล', '202300221'],
+            ['ชีวสถิติ', '202300306'],
             ['การจัดการระบบสุขภาพ', '202300427']
         ]);
         const PRESENTATION_DATE = /^วัน(?:จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)?\s*(?:ที่\s*)?(\d{1,2}\s+\S+\s+\d{4})$/u;
@@ -430,7 +446,7 @@
 
         // Fetch Data on Load
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('term-sheet-link').href = `${TERM_SHEET.url}?output=html`;
+            document.getElementById('track-filter').addEventListener('change', applyFilters);
             document.getElementById('presentation-sheet-link').href = `${PRESENTATION_SHEET_URL}&output=html`;
             fetchData();
             
@@ -509,28 +525,32 @@
             document.getElementById('error-state').classList.add('hidden');
             document.getElementById('dashboard-content').classList.add('hidden');
 
-            const [archive, semester, presentation] = await Promise.allSettled([
+            const [archive, presentation, ...semesters] = await Promise.allSettled([
                 readCsv(ARCHIVE_CSV_URL, { header: true, transformHeader: header => header.trim() }).then(readArchiveCourses),
-                readCsv(`${TERM_SHEET.url}?output=csv`).then(readTermCourses),
-                readCsv(`${PRESENTATION_SHEET_URL}&output=csv`).then(readPresentationSlots)
+                readCsv(`${PRESENTATION_SHEET_URL}&output=csv`).then(readPresentationSlots),
+                ...TERM_SHEETS.map(sheet => readCsv(sheet.url).then(csv => readTermCourses(csv, sheet)))
             ]);
             const errors = [];
             if (archive.status === 'rejected') errors.push(`ชีทภาคการศึกษาเดิม: ${archive.reason.message}`);
-            if (semester.status === 'rejected') errors.push(`ชีทเทอม ${TERM_SHEET.term}: ${semester.reason.message}`);
+            const termCourses = semesters.flatMap((result, index) => {
+                if (result.status === 'fulfilled') return result.value;
+                const { term, track } = TERM_SHEETS[index];
+                errors.push(`${TRACK_LABELS[track]} ${term}: ${result.reason.message}`);
+                return [];
+            });
             if (presentation.status === 'rejected') errors.push(`ตารางนำเสนอ: ${presentation.reason.message}`);
-            if (archive.status === 'rejected' && semester.status === 'rejected') {
-                showError(errors.join(' | '));
+            const archiveCourses = archive.status === 'fulfilled' ? archive.value : [];
+            courseData = [
+                ...archiveCourses.filter(course => !termCourses.some(item => item.term === course.term && item.track === course.track)),
+                ...termCourses
+            ];
+            if (!courseData.length) {
+                showError(errors.join(' | ') || 'ไม่พบข้อมูลรายวิชาในชีท');
                 return;
             }
 
-            const archiveCourses = archive.status === 'fulfilled' ? archive.value : [];
-            const termCourses = semester.status === 'fulfilled' ? semester.value : [];
-            courseData = [
-                ...archiveCourses.filter(course => termCourses.length === 0 || course.term !== TERM_SHEET.term),
-                ...termCourses
-            ];
             if (presentation.status === 'fulfilled') {
-                addPresentationSlots(courseData.filter(course => course.term === TERM_SHEET.term), presentation.value);
+                addPresentationSlots(courseData.filter(course => course.term === PRESENTATION_TERM), presentation.value);
             }
             document.getElementById('source-warning').classList.toggle('hidden', errors.length === 0);
             document.getElementById('source-warning-message').textContent = errors.join(' | ');
@@ -538,8 +558,11 @@
         }
 
         function readCsv(url, options = {}) {
+            // ขอไฟล์เผยแพร่ใหม่ในแต่ละรอบ แยกจากแคชของคำขอก่อนหน้า
+            const requestUrl = new URL(url);
+            requestUrl.searchParams.set('_refresh', String(Date.now()));
             return new Promise((resolve, reject) => {
-                Papa.parse(url, {
+                Papa.parse(requestUrl.href, {
                     download: true,
                     delimiter: ',',
                     skipEmptyLines: 'greedy',
@@ -574,6 +597,8 @@
                 const academicYear = row['ปีการศึกษา']?.trim();
                 const semester = row['ภาคการศึกษา']?.trim();
                 return withGrades({
+                    track: 'regular',
+                    archived: true,
                     id: row['รหัสวิชา'] || '-',
                     name: row['ชื่อรายวิชา'],
                     year: row['ชั้นปี']?.trim() || '-',
@@ -588,7 +613,7 @@
             });
         }
 
-        function readTermCourses({ data }) {
+        function readTermCourses({ data }, { term, track }) {
             const rows = data.map(row => row.map(value => value.trim()));
             const headerIndex = rows.findIndex(row => row.includes('รหัสวิชา') && row.includes('ชื่อวิชา'));
             if (headerIndex < 0) throw new Error('ไม่พบแถวหัวตารางรายวิชา');
@@ -604,7 +629,7 @@
                 const yearSection = cells.find(cell => YEAR_SECTION.test(cell));
                 if (yearSection) {
                     const [, sectionYear, sectionTerm] = yearSection.match(YEAR_SECTION);
-                    if (sectionTerm !== TERM_SHEET.term) throw new Error(`พบข้อมูลของเทอม ${sectionTerm} ในชีทเทอม ${TERM_SHEET.term}`);
+                    if (sectionTerm !== term) throw new Error(`พบข้อมูลของเทอม ${sectionTerm} ในชีทเทอม ${term}`);
                     year = sectionYear;
                     continue;
                 }
@@ -616,7 +641,7 @@
                 if (!year || !id || !name) throw new Error('พบรายวิชาที่ระบุชั้นปี รหัสวิชา หรือชื่อวิชาไม่ครบ');
 
                 courses.push(withGrades({
-                    id, name, year, term: TERM_SHEET.term,
+                    id, name, year, term, track,
                     teacher: row['ผู้รับผิดชอบวิชา'] || '-',
                     category: row['หมวดวิชา'] || '-',
                     isScheduled: null,
@@ -631,6 +656,7 @@
 
         function readPresentationSlots({ data }) {
             const slots = [];
+            const tracks = new Map([['ในเวลา', 'regular'], ['ภาคปกติ', 'regular'], ['นอกเวลา', 'evening'], ['ภาคนอกเวลา', 'evening']]);
             let date = '';
             let columns = null;
 
@@ -646,12 +672,16 @@
                 const timeColumn = cells.indexOf('เวลา');
                 if (nameColumn >= 0 && timeColumn >= 0) {
                     const yearColumn = cells.indexOf('ชั้นปี');
+                    const trackColumn = cells.indexOf('หลักสูตร');
+                    // วันที่สองมีหัวตารางไม่ครบ แต่ใช้ตำแหน่งคอลัมน์เดิม
                     const sameLayout = columns?.name === nameColumn && columns?.time === timeColumn;
                     columns = {
                         name: nameColumn,
                         time: timeColumn,
-                        year: yearColumn >= 0 || !sameLayout ? yearColumn : columns.year
+                        year: yearColumn >= 0 || !sameLayout ? yearColumn : columns.year,
+                        track: trackColumn >= 0 || !sameLayout ? trackColumn : columns.track
                     };
+                    if (columns.track < 0) throw new Error('ไม่พบคอลัมน์หลักสูตรในตารางนำเสนอ');
                     continue;
                 }
 
@@ -660,10 +690,12 @@
                 const time = cells[columns.time] ?? '';
                 if (!name || /^(?:พัก(?:เที่ยง|เบรก)?|ในเวลา|นอกเวลา|[-–—])$/.test(name) || !PRESENTATION_TIME.test(time)) continue;
 
+                const track = tracks.get(cells[columns.track]);
+                if (!track) continue;
                 const yearText = cells[columns.year] ?? '';
                 const years = yearText.match(/^(?:ชั้นปี(?:ที่)?\s*)?([1-4](?:\s*[,/]\s*[1-4])*)$/)?.[1];
                 if (yearText && !years) continue;
-                slots.push({ date, time: time.replace(/\s*[-–—]\s*/g, '–'), name, years: years ? years.match(/[1-4]/g) : [] });
+                slots.push({ date, time: time.replace(/\s*[-–—]\s*/g, '–'), name, track, years: years ? years.match(/[1-4]/g) : [] });
             }
 
             if (!columns) throw new Error('ไม่พบหัวคอลัมน์รายวิชาและเวลา');
@@ -687,11 +719,12 @@
                 name: normalizeCourseName(course.name)
             }));
 
-            for (const { date, time, name, years } of slots) {
+            for (const { date, time, name, years, track } of slots) {
+                const trackCourses = catalog.filter(entry => entry.course.track === track);
                 const normalizedName = normalizeCourseName(name);
                 const aliasCode = PRESENTATION_COURSE_ALIASES.get(normalizedName);
-                const codeMatches = catalog.filter(entry => entry.code === aliasCode || normalizedName.startsWith(`${entry.code} `));
-                const candidates = codeMatches.length ? codeMatches : catalog.filter(entry => entry.name === normalizedName);
+                const codeMatches = trackCourses.filter(entry => entry.code === aliasCode || normalizedName.startsWith(`${entry.code} `));
+                const candidates = codeMatches.length ? codeMatches : trackCourses.filter(entry => entry.name === normalizedName);
 
                 for (const year of years.length ? years : [null]) {
                     const matches = candidates.filter(entry => !year || entry.course.year === year);
@@ -817,13 +850,17 @@
         }
 
         function applyFilters() {
-            const selectedCourses = courseData.filter(item => selectedTerms.length === 0 || selectedTerms.includes(item.term));
+            const track = document.getElementById('track-filter').value;
+            const selectedCourses = courseData.filter(item =>
+                (track === 'all' || item.track === track) &&
+                (selectedTerms.length === 0 || selectedTerms.includes(item.term))
+            );
             filteredData = selectedCourses.filter(item => selectedYears.length === 0 || selectedYears.includes(item.year));
-            const hasTermSheet = selectedCourses.some(item => item.term === TERM_SHEET.term);
-            const hasArchive = selectedCourses.some(item => item.term !== TERM_SHEET.term);
-            document.getElementById('term-sheet-link').classList.toggle('hidden', !hasTermSheet);
-            document.getElementById('presentation-sheet-link').classList.toggle('hidden', !hasTermSheet);
-            document.getElementById('archive-sheet-link').classList.toggle('hidden', hasTermSheet && !hasArchive);
+            const hasSchedule = selectedCourses.some(item => item.term === PRESENTATION_TERM);
+            const hasArchive = selectedCourses.some(item => item.archived);
+            document.getElementById('source-links').classList.toggle('hidden', !hasSchedule && !hasArchive);
+            document.getElementById('presentation-sheet-link').classList.toggle('hidden', !hasSchedule);
+            document.getElementById('archive-sheet-link').classList.toggle('hidden', !hasArchive);
             updateDashboard();
             updateChart();
             renderTable();
@@ -858,6 +895,7 @@
                 }
             }
             document.getElementById('status-note').classList.toggle('hidden', !hasMissingStatus);
+            document.getElementById('schedule-note').classList.toggle('hidden', !filteredData.some(item => item.term === PRESENTATION_TERM));
         }
 
         function updateChart() {
@@ -1003,6 +1041,11 @@
         function renderTable() {
             const tbody = document.getElementById('table-body');
             const emptyState = document.getElementById('empty-table-state');
+            document.getElementById('track-counts').textContent = Object.entries(TRACK_LABELS)
+                .map(([track, label]) => {
+                    const count = filteredData.filter(item => item.track === track).length;
+                    return count ? `${label} ${count} วิชา` : '';
+                }).filter(Boolean).join(' · ');
             
             tbody.innerHTML = '';
 
@@ -1038,7 +1081,10 @@
                 tr.innerHTML = `
                     <td class="p-2 border-b border-slate-100 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(item.id)}</td>
                     <td class="p-2 border-b border-slate-100 text-sm text-slate-800 break-words max-w-[200px]">${escapeHtml(item.name)}</td>
-                    <td class="p-2 border-b border-slate-100 text-xs text-slate-500 text-center">${escapeHtml(item.term)}</td>
+                    <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center whitespace-nowrap">
+                        ${escapeHtml(item.term)} · ปี ${escapeHtml(item.year)}
+                        <span class="block mt-1 rounded px-1 font-medium ${item.track === 'evening' ? 'bg-violet-50 text-violet-800' : 'bg-sky-50 text-sky-800'}">${TRACK_LABELS[item.track]}</span>
+                    </td>
                     <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center break-words max-w-[120px]">${escapeHtml(item.teacher)}</td>
                     <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center whitespace-nowrap">${escapeHtml(item.category)}</td>
                     <td class="p-2 border-b border-slate-100 text-center">${categoryStatusHtml}</td>
