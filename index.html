@@ -1561,6 +1561,7 @@
             return new Blob([await book.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         }
 
+        const DASHBOARD_URL = 'https://anuwatpe.github.io/cph-grades/';
         let reportFonts;
         async function buildPdf(report) {
             if (!window.pdfMake) await loadLibrary('https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js',
@@ -1603,16 +1604,29 @@
                 footer: (page, pages) => ({
                     margin: [22, 8, 22, 0], color: '#475569', fontSize: 8.5,
                     columns: [
-                        { text: `ส่งออกจาก ${report.source} · ระบบทบทวนเกรดและแสดงผลการศึกษา`, color: '#164e63', bold: true },
+                        { text: [
+                            'ส่งออกจาก ',
+                            { text: report.source, link: DASHBOARD_URL, color: '#0369a1', decoration: 'underline' },
+                            ' · ระบบทบทวนเกรดและแสดงผลการศึกษา'
+                        ], color: '#164e63', bold: true },
                         { text: report.stamp, width: 'auto' },
                         { text: `หน้า ${page} / ${pages}`, width: 72, alignment: 'right' }
                     ]
                 }),
                 content: [
-                    { text: report.title, fontSize: 17, bold: true, color: '#164e63' },
-                    { text: report.filters, margin: [0, 2, 0, 4] },
-                    { text: report.warning, color: '#9f1239' },
-                    { text: report.summary, bold: true, fontSize: 10, margin: [0, 2, 0, 8] },
+                    { columns: [
+                        { width: '*', stack: [
+                            { text: report.title, fontSize: 17, bold: true, color: '#164e63' },
+                            { text: report.filters, margin: [0, 2, 0, 4] },
+                            { text: report.warning, color: '#9f1239' },
+                            { text: report.summary, bold: true, fontSize: 10, margin: [0, 2, 0, 4] },
+                            { text: 'รายงานนี้แสดงข้อมูล ณ เวลาโหลดที่ระบุท้ายหน้า สแกน QR Code หรือคลิกชื่อ GRACE ท้ายหน้าเพื่อดูข้อมูลล่าสุด', color: '#475569' }
+                        ] },
+                        { width: 82, alignment: 'center', stack: [
+                            { qr: DASHBOARD_URL, fit: 58, eccLevel: 'M', margin: [0, 0, 0, 8] },
+                            { text: 'ดูข้อมูลล่าสุด', link: DASHBOARD_URL, color: '#0369a1', bold: true }
+                        ] }
+                    ], columnGap: 12, margin: [0, 0, 0, 8] },
                     { table: { headerRows: 1, dontBreakRows: true, widths: [74, 143, 102, '*', ...GRADE_FIELDS.map(() => 22)], body },
                       layout: { fillColor: i => i % 2 === 1 ? '#f0f9ff' : null, hLineWidth: () => 0.4, vLineWidth: () => 0.4,
                           hLineColor: () => '#cbd5e1', vLineColor: () => '#cbd5e1', paddingLeft: () => 3, paddingRight: () => 3 } }
