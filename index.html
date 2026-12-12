@@ -301,9 +301,9 @@
                     </select>
                     <button type="button" id="clear-list" class="rounded-lg px-3 py-2 text-sky-800 bg-sky-50 hover:bg-sky-100">ล้างตัวกรองตาราง</button>
                 </div>
-                <div class="overflow-auto table-container max-h-[70vh]">
+                <div class="overflow-x-auto table-container">
                     <table class="w-full text-left border-collapse min-w-[1000px]">
-                        <thead class="sticky top-0 z-10">
+                        <thead>
                             <tr class="bg-slate-100 text-slate-600 text-sm border-b border-slate-200">
                                 <th class="p-2 font-medium align-middle" rowspan="2">รหัสวิชา</th>
                                 <th class="p-2 font-medium align-middle" rowspan="2">ชื่อรายวิชา</th>
@@ -625,11 +625,9 @@
             document.getElementById('source-warning').classList.toggle('hidden', errors.length === 0);
             document.getElementById('source-warning-message').textContent = errors.join(' | ');
             const scroller = document.querySelector('.table-container');
-            const scrollTop = scroller.scrollTop;
             const scrollLeft = scroller.scrollLeft;
             renderDashboard();
             loadedSources = sources;
-            scroller.scrollTop = scrollTop;
             scroller.scrollLeft = scrollLeft;
         }
 
@@ -1349,7 +1347,6 @@
                 [`แสดง ${results.length} จาก ${filteredData.length} วิชา`, ...counts].join(' · ');
 
             tbody.innerHTML = '';
-            document.querySelector('.table-container').scrollTop = 0;
             emptyState.classList.toggle('hidden', results.length > 0);
             results.forEach(item => {
                 const issues = FOLLOW_UP.filter(issue => needsFollowUp(item, issue))
