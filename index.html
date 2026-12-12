@@ -202,40 +202,6 @@
             <!-- Overview and follow-up filters apply to the detail table only. -->
             <div id="overview-cards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" aria-label="สรุปสถานะรายวิชา"></div>
 
-            <div id="work-summary" class="grid grid-cols-1 gap-5 lg:grid-cols-5">
-                <section id="follow-up" class="min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <h2 class="text-lg font-semibold flex items-center gap-2">
-                            <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-600"></i> งานที่ต้องติดตาม
-                        </h2>
-                        <button type="button" data-view="attention" aria-controls="course-list" class="inline-flex items-center gap-1 text-xs font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg px-3 py-2">
-                            <span id="attention-total"></span><i data-lucide="arrow-down" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <div id="follow-up-list" class="divide-y divide-slate-100"></div>
-                    <p class="mt-3 text-xs text-slate-500">รายวิชาเดียวอาจมีหลายประเด็น ยอดรวมแต่ละวิชานับครั้งเดียว</p>
-                </section>
-
-                <section id="comparison" class="min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-3">
-                    <h2 class="text-lg font-semibold flex items-center gap-2 mb-3">
-                        <i data-lucide="columns-2" class="w-5 h-5 text-sky-600"></i> เปรียบเทียบสองภาค
-                    </h2>
-                    <div class="overflow-x-auto">
-                        <table class="w-full min-w-[440px] text-sm tabular-nums text-right">
-                            <thead class="text-xs">
-                                <tr>
-                                    <th scope="col" class="text-left p-2 font-medium bg-slate-50 text-slate-600">สถานะ</th>
-                                    <th scope="col" class="p-2 font-medium bg-sky-50 text-sky-800">ภาคปกติ</th>
-                                    <th scope="col" class="p-2 font-medium bg-violet-50 text-violet-800">ภาคนอกเวลา</th>
-                                    <th scope="col" class="p-2 font-medium bg-slate-100 text-slate-700">รวม</th>
-                                </tr>
-                            </thead>
-                            <tbody id="comparison-body" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                    <p class="mt-3 text-xs text-slate-500">ร้อยละคิดจากจำนวนรายวิชาในแต่ละคอลัมน์</p>
-                </section>
-            </div>
             <p id="status-note" class="hidden text-xs text-slate-500">
                 <span id="schedule-note" class="hidden">ยอดลงเวลาเทอม 1/2569 นับเฉพาะวิชาที่จับคู่กับตารางนำเสนอในภาคเดียวกันได้</span>
                 เครื่องหมาย – หมายถึงไม่มีข้อมูลสถานะที่ยืนยันได้
@@ -393,6 +359,41 @@
                     <ul id="schedule-review-list" class="mt-2 text-sm divide-y divide-slate-100"></ul>
                 </details>
             </section>
+
+            <div id="work-summary" class="grid grid-cols-1 gap-5 lg:grid-cols-5">
+                <section id="follow-up" class="min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h2 class="text-lg font-semibold flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-600"></i> งานที่ต้องติดตาม
+                        </h2>
+                        <button type="button" data-view="attention" aria-controls="course-list" class="inline-flex items-center gap-1 text-xs font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg px-3 py-2">
+                            <span id="attention-total"></span><i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="follow-up-list" class="divide-y divide-slate-100"></div>
+                    <p class="mt-3 text-xs text-slate-500">รายวิชาเดียวอาจมีหลายประเด็น ยอดรวมแต่ละวิชานับครั้งเดียว</p>
+                </section>
+
+                <section id="comparison" class="min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-3">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 mb-3">
+                        <i data-lucide="columns-2" class="w-5 h-5 text-sky-600"></i> เปรียบเทียบสองภาค
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[440px] text-sm tabular-nums text-right">
+                            <thead class="text-xs">
+                                <tr>
+                                    <th scope="col" class="text-left p-2 font-medium bg-slate-50 text-slate-600">สถานะ</th>
+                                    <th scope="col" class="p-2 font-medium bg-sky-50 text-sky-800">ภาคปกติ</th>
+                                    <th scope="col" class="p-2 font-medium bg-violet-50 text-violet-800">ภาคนอกเวลา</th>
+                                    <th scope="col" class="p-2 font-medium bg-slate-100 text-slate-700">รวม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparison-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <p class="mt-3 text-xs text-slate-500">ร้อยละคิดจากจำนวนรายวิชาในแต่ละคอลัมน์</p>
+                </section>
+            </div>
 
         </div>
     </main>
