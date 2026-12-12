@@ -66,6 +66,11 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
         }
         
+        [data-view] { transition: background-color .15s, box-shadow .15s; }
+        [data-view]:not(:disabled):hover { background-color: #f0f9ff; }
+        [data-view]:focus-visible { outline: 3px solid #0369a1; outline-offset: 2px; }
+        [data-view][aria-pressed="true"] { box-shadow: inset 0 0 0 2px #0284c7; background-color: #f0f9ff; }
+        [data-view]:disabled { cursor: default; }
         /* Custom Scrollbar for Table */
         .table-container::-webkit-scrollbar { height: 8px; }
         .table-container::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
@@ -188,78 +193,46 @@
                 </div>
             </div>
 
-            <!-- Overview Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                <!-- Total -->
-                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-primary flex items-start justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500 mb-1">รายวิชาทั้งหมด</p>
-                        <h3 class="text-3xl font-bold text-slate-800" id="stat-total">0</h3>
-                    </div>
-                    <div class="p-3 bg-sky-50 rounded-xl">
-                        <i data-lucide="book-open" class="w-6 h-6 text-primary"></i>
-                    </div>
-                </div>
+            <!-- Overview and follow-up filters apply to the detail table only. -->
+            <div id="overview-cards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" aria-label="สรุปสถานะรายวิชา"></div>
 
-                <!-- Step 1: ลงเวลา -->
-                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-warning flex items-start justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500 mb-1">ลงเวลาแล้ว</p>
-                        <h3 class="text-3xl font-bold text-slate-800 flex items-baseline gap-2">
-                            <span id="stat-scheduled">0</span>
-                            <span class="text-sm font-normal text-slate-400" id="stat-scheduled-percent">(0%)</span>
-                        </h3>
+            <div id="work-summary" class="grid grid-cols-1 gap-5 lg:grid-cols-5">
+                <section id="follow-up" class="min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h2 class="text-lg font-semibold flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-600"></i> งานที่ต้องติดตาม
+                        </h2>
+                        <button type="button" data-view="attention" aria-controls="course-list" class="inline-flex items-center gap-1 text-xs font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg px-3 py-2">
+                            <span id="attention-total"></span><i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                    <div class="p-3 bg-amber-50 rounded-xl">
-                        <i data-lucide="calendar-clock" class="w-6 h-6 text-warning"></i>
-                    </div>
-                </div>
+                    <div id="follow-up-list" class="divide-y divide-slate-100"></div>
+                    <p class="mt-3 text-xs text-slate-500">รายวิชาเดียวอาจมีหลายประเด็น ยอดรวมแต่ละวิชานับครั้งเดียว</p>
+                </section>
 
-                <!-- Step 2: นำเสนอ -->
-                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-indigo-500 flex items-start justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500 mb-1">นำเสนอแล้ว</p>
-                        <h3 class="text-3xl font-bold text-slate-800 flex items-baseline gap-2">
-                            <span id="stat-presented">0</span>
-                            <span class="text-sm font-normal text-slate-400" id="stat-presented-percent">(0%)</span>
-                        </h3>
+                <section id="comparison" class="min-w-0 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 lg:col-span-3">
+                    <h2 class="text-lg font-semibold flex items-center gap-2 mb-3">
+                        <i data-lucide="columns-2" class="w-5 h-5 text-sky-600"></i> เปรียบเทียบสองภาค
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[440px] text-sm tabular-nums text-right">
+                            <thead class="text-xs">
+                                <tr>
+                                    <th scope="col" class="text-left p-2 font-medium bg-slate-50 text-slate-600">สถานะ</th>
+                                    <th scope="col" class="p-2 font-medium bg-sky-50 text-sky-800">ภาคปกติ</th>
+                                    <th scope="col" class="p-2 font-medium bg-violet-50 text-violet-800">ภาคนอกเวลา</th>
+                                    <th scope="col" class="p-2 font-medium bg-slate-100 text-slate-700">รวม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparison-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
-                    <div class="p-3 bg-indigo-50 rounded-xl">
-                        <i data-lucide="presentation" class="w-6 h-6 text-indigo-500"></i>
-                    </div>
-                </div>
-
-                <!-- Step 3: ส่งเกรด -->
-                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-success flex items-start justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500 mb-1">ส่งเกรดแล้ว</p>
-                        <h3 class="text-3xl font-bold text-slate-800 flex items-baseline gap-2">
-                            <span id="stat-submitted">0</span>
-                            <span class="text-sm font-normal text-slate-400" id="stat-submitted-percent">(0%)</span>
-                        </h3>
-                    </div>
-                    <div class="p-3 bg-emerald-50 rounded-xl">
-                        <i data-lucide="file-spreadsheet" class="w-6 h-6 text-success"></i>
-                    </div>
-                </div>
-
-                <!-- Step 4: ยืนยันเกรด -->
-                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-purple-500 flex items-start justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500 mb-1">ยืนยันเกรดแล้ว</p>
-                        <h3 class="text-3xl font-bold text-slate-800 flex items-baseline gap-2">
-                            <span id="stat-confirmed">0</span>
-                            <span class="text-sm font-normal text-slate-400" id="stat-confirmed-percent">(0%)</span>
-                        </h3>
-                    </div>
-                    <div class="p-3 bg-purple-50 rounded-xl">
-                        <i data-lucide="database" class="w-6 h-6 text-purple-500"></i>
-                    </div>
-                </div>
+                    <p class="mt-3 text-xs text-slate-500">ร้อยละคิดจากจำนวนรายวิชาในแต่ละคอลัมน์</p>
+                </section>
             </div>
-            <p id="status-note" class="hidden text-sm text-slate-500">
+            <p id="status-note" class="hidden text-xs text-slate-500">
                 <span id="schedule-note" class="hidden">ยอดลงเวลาเทอม 1/2569 นับเฉพาะวิชาที่จับคู่กับตารางนำเสนอในภาคเดียวกันได้</span>
-                เครื่องหมาย – หมายถึงไม่มีข้อมูลสถานะที่ยืนยันได้ ร้อยละเทียบกับรายวิชาทั้งหมดตามตัวกรอง
+                เครื่องหมาย – หมายถึงไม่มีข้อมูลสถานะที่ยืนยันได้
             </p>
 
             <!-- Grade Chart & Overall Progress -->
@@ -326,16 +299,27 @@
             </div>
 
             <!-- Data Table -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <section id="course-list" tabindex="-1" aria-labelledby="course-heading" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden focus:outline-none">
                 <div class="p-5 border-b border-slate-100 flex flex-wrap gap-2 justify-between items-center bg-slate-50/50">
-                    <h3 class="text-lg font-semibold flex items-center gap-2">
+                    <h3 id="course-heading" class="text-lg font-semibold flex items-center gap-2">
                         <i data-lucide="list" class="w-5 h-5 text-slate-500"></i> รายการสถานะและผลการศึกษารายวิชา
                     </h3>
                     <span id="track-counts" class="text-sm text-slate-600" aria-live="polite"></span>
                 </div>
-                <div class="overflow-x-auto table-container">
+                <div class="p-4 flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch text-sm">
+                    <label class="relative flex-1 sm:min-w-[270px]">
+                        <i data-lucide="search" class="absolute top-3 left-3 w-5 h-5 text-slate-400"></i>
+                        <input type="search" id="course-search" aria-label="ค้นหารหัสวิชา ชื่อวิชา หรือผู้รับผิดชอบ" placeholder="ค้นหารหัสวิชา ชื่อวิชา หรือผู้รับผิดชอบ" class="w-full rounded-lg border border-slate-200 pl-10 pr-3 py-2 focus:ring-2 focus:ring-sky-500">
+                    </label>
+                    <select id="course-status" aria-label="กรองสถานะรายวิชา" class="rounded-lg bg-white border border-slate-200 px-3 py-2"></select>
+                    <select id="course-category" aria-label="กรองหมวดวิชา" class="rounded-lg bg-white border border-slate-200 px-3 py-2">
+                        <option value="">ทุกหมวดวิชา</option>
+                    </select>
+                    <button type="button" id="clear-list" class="rounded-lg px-3 py-2 text-sky-800 bg-sky-50 hover:bg-sky-100">ล้างตัวกรองตาราง</button>
+                </div>
+                <div class="overflow-auto table-container max-h-[70vh]">
                     <table class="w-full text-left border-collapse min-w-[1000px]">
-                        <thead>
+                        <thead class="sticky top-0 z-10">
                             <tr class="bg-slate-100 text-slate-600 text-sm border-b border-slate-200">
                                 <th class="p-2 font-medium align-middle" rowspan="2">รหัสวิชา</th>
                                 <th class="p-2 font-medium align-middle" rowspan="2">ชื่อรายวิชา</th>
@@ -372,9 +356,9 @@
                 </div>
                 <!-- Empty State for Table -->
                 <div id="empty-table-state" class="hidden p-8 text-center text-slate-500">
-                    ไม่พบข้อมูลที่ตรงกับเงื่อนไข
+                    ไม่พบรายวิชาที่ตรงกับเงื่อนไข ลองเปลี่ยนตัวกรองหรือคำค้น
                 </div>
-            </div>
+            </section>
 
         </div>
     </main>
@@ -385,6 +369,7 @@
             <p>&copy; 2026 ระบบติดตามการทบทวนเกรดรายวิชา. All rights reserved.</p>
             <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
                  <p>Created by Anuwat Pengput</p>
+                 <span class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">v1.0.0</span>
                  <p class="hidden sm:block">|</p>
                  <p>แหล่งข้อมูล Google Sheets</p>
             </div>
@@ -448,6 +433,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('track-filter').addEventListener('change', applyFilters);
             document.getElementById('presentation-sheet-link').href = `${PRESENTATION_SHEET_URL}&output=html`;
+            setupCourseList();
             fetchData();
             
             // Setup Dropdown Toggles
@@ -605,10 +591,10 @@
                     term: academicYear && semester ? `${semester}/${academicYear}` : '-',
                     teacher: TEACHER_FIELDS.map(field => row[field]).find(Boolean) || '-',
                     category: row['หมวดวิชา'] || '-',
-                    isScheduled: parseStatus(row['ลงเวลา']) === true,
-                    isPresented: parseStatus(row['นำเสนอ']) === true,
-                    isSubmitted: parseStatus(row['ส่งเกรด']) === true,
-                    isConfirmed: parseStatus(row['ยืนยันเกรดในระบบ']) === true
+                    isScheduled: parseStatus(row['ลงเวลา']),
+                    isPresented: parseStatus(row['นำเสนอ']),
+                    isSubmitted: parseStatus(row['ส่งเกรด']),
+                    isConfirmed: parseStatus(row['ยืนยันเกรดในระบบ'])
                 }, row);
             });
         }
@@ -713,6 +699,8 @@
         }
 
         function addPresentationSlots(courses, slots) {
+            // Only mark unmatched courses after a valid schedule was loaded.
+            courses.forEach(course => { course.isScheduled = false; });
             const catalog = courses.map(course => ({
                 course,
                 code: course.id.trim().toLowerCase().replace(/\s+/g, ' '),
@@ -828,6 +816,13 @@
                 // Re-setup term checkboxes after populating
                 setupCheckboxes('term-cb', 'term-btn-text', 'ทุกภาคการศึกษา', selectedTerms, applyFilters);
 
+                const category = document.getElementById('course-category');
+                const previous = category.value;
+                category.replaceChildren(new Option('ทุกหมวดวิชา', ''));
+                const categories = [...new Set(courseData.map(item => item.category))].sort((a, b) => a.localeCompare(b, 'th'));
+                categories.forEach(value => category.add(new Option(value, value)));
+                if (categories.includes(previous)) category.value = previous;
+
                 // Initial render
                 applyFilters();
 
@@ -866,36 +861,144 @@
             renderTable();
         }
 
-        function updateDashboard() {
-            const total = filteredData.length;
-            animateValue('stat-total', total);
+        const METRICS = [
+            { key: 'all', label: 'รายวิชาทั้งหมด', icon: 'book-open', color: '#0369a1' },
+            { key: 'scheduled', field: 'isScheduled', label: 'ลงเวลาแล้ว', icon: 'calendar-clock', color: '#b45309' },
+            { key: 'presented', field: 'isPresented', label: 'นำเสนอแล้ว', icon: 'presentation', color: '#4f46e5' },
+            { key: 'submitted', field: 'isSubmitted', label: 'ส่งเกรดแล้ว', icon: 'file-spreadsheet', color: '#047857' },
+            { key: 'confirmed', field: 'isConfirmed', label: 'ยืนยันเกรดแล้ว', icon: 'database', color: '#9333ea' }
+        ];
+        const FOLLOW_UP = [
+            { key: 'unscheduled', label: 'ยังไม่พบเวลานำเสนอ', field: 'isScheduled', color: '#b45309' },
+            { key: 'unpresented', label: 'ยังไม่นำเสนอ', field: 'isPresented', color: '#b45309' },
+            { key: 'unsubmitted', label: 'ยังไม่ส่งเกรด', field: 'isSubmitted', color: '#be123c' },
+            { key: 'failed', label: 'วิชาชีพไม่ผ่านเกณฑ์', color: '#be123c' },
+            { key: 'pending', label: 'วิชาชีพรอสรุปผล', color: '#475569' }
+        ];
 
-            const statusFields = {
-                scheduled: 'isScheduled',
-                presented: 'isPresented',
-                submitted: 'isSubmitted',
-                confirmed: 'isConfirmed'
-            };
-            let hasMissingStatus = false;
-            for (const [key, field] of Object.entries(statusFields)) {
-                const known = filteredData.filter(item => item[field] !== null);
-                const count = known.filter(item => item[field] === true).length;
-                const noStatusData = total > 0 && known.length === 0;
-                const percent = total > 0 ? Math.round((count / total) * 100) : 0;
-                const percentText = noStatusData ? '–' : `${percent}%`;
+        function needsFollowUp(item, issue) {
+            return issue.field ? item[issue.field] === false : item.criteria?.status === issue.key;
+        }
 
-                hasMissingStatus ||= known.length < total;
-                document.getElementById(`stat-${key}`).textContent = noStatusData ? '–' : count;
-                document.getElementById(`stat-${key}-percent`).textContent = noStatusData ? '' : `(${percentText})`;
+        function matchesView(item, view) {
+            if (view === 'all') return true;
+            if (view === 'attention') return FOLLOW_UP.some(issue => needsFollowUp(item, issue));
+            const issue = FOLLOW_UP.find(entry => entry.key === view);
+            if (issue) return needsFollowUp(item, issue);
+            const metric = METRICS.find(entry => entry.key === view);
+            return metric && item[metric.field] === true;
+        }
 
-                const progressBar = document.getElementById(`progress-bar-${key}`);
-                if (progressBar) {
-                    progressBar.style.width = `${percent}%`;
-                    document.getElementById(`progress-text-${key}`).textContent = percentText;
-                }
+        function setupCourseList() {
+            const status = document.getElementById('course-status');
+            const search = document.getElementById('course-search');
+            const category = document.getElementById('course-category');
+            const list = document.getElementById('course-list');
+            for (const { label, key } of [...METRICS, { key: 'attention', label: 'ทุกงานที่ต้องติดตาม' }, ...FOLLOW_UP]) {
+                status.add(new Option(label, key));
             }
-            document.getElementById('status-note').classList.toggle('hidden', !hasMissingStatus);
-            document.getElementById('schedule-note').classList.toggle('hidden', !filteredData.some(item => item.term === PRESENTATION_TERM));
+            function selectView(key) {
+                search.value = '';
+                category.value = '';
+                status.value = key;
+                renderTable();
+            }
+            document.getElementById('dashboard-content').addEventListener('click', event => {
+                const button = event.target.closest('button[data-view]');
+                if (!button) return;
+                selectView(button.dataset.view);
+                list.focus({ preventScroll: true });
+                list.scrollIntoView({ block: 'start' });
+            });
+            document.getElementById('clear-list').addEventListener('click', () => selectView('all'));
+            search.addEventListener('input', renderTable);
+            status.addEventListener('change', renderTable);
+            category.addEventListener('change', renderTable);
+        }
+
+        function summarize(courses) {
+            return METRICS.map(({ field }) => {
+                if (!field) return { count: courses.length, percent: null };
+                const known = courses.filter(item => item[field] != null);
+                const count = known.filter(item => item[field] === true).length;
+                return {
+                    count: known.length ? count : null,
+                    percent: known.length ? Math.round(100 * count / courses.length) : null,
+                    missing: known.length < courses.length
+                };
+            });
+        }
+
+        function updateDashboard() {
+            const summary = summarize(filteredData);
+            document.getElementById('overview-cards').innerHTML = METRICS.map(({ key, label, icon, color }, i) => {
+                const { count, percent } = summary[i];
+                const id = key === 'all' ? 'total' : key;
+                return `
+                    <button type="button" data-view="${key}" aria-controls="course-list" ${count === null ? 'disabled' : ''}
+                        class="glass-card p-4 rounded-2xl border-l-4 text-left ${i === 0 ? 'col-span-2 md:col-span-1' : ''}" style="border-left-color:${color}">
+                        <span class="flex items-center justify-between gap-1 text-sm font-medium text-slate-600">
+                            ${label}<i data-lucide="${icon}" style="color:${color}" class="w-5 h-5 shrink-0"></i>
+                        </span>
+                        <span class="mt-2 flex items-baseline flex-wrap gap-x-2 tabular-nums">
+                            <strong class="text-2xl font-bold" id="stat-${id}">${count ?? '–'}</strong>
+                            <span class="text-sm text-slate-500" id="stat-${id}-percent">${percent === null ? '' : '(' + percent + '%)'}</span>
+                        </span>
+                    </button>`;
+            }).join('');
+            METRICS.forEach(({ key }, i) => {
+                const bar = document.getElementById(`progress-bar-${key}`);
+                if (!bar) return;
+                const { percent } = summary[i];
+                bar.style.width = `${percent ?? 0}%`;
+                document.getElementById(`progress-text-${key}`).textContent = percent === null ? '–' : `${percent}%`;
+            });
+            const hasSchedule = filteredData.some(item => item.term === PRESENTATION_TERM);
+            document.getElementById('status-note').classList.toggle('hidden', !hasSchedule && !summary.some(row => row.missing));
+            document.getElementById('schedule-note').classList.toggle('hidden', !hasSchedule);
+            renderFollowUp();
+            renderComparison(summary);
+            lucide.createIcons();
+        }
+
+        function renderFollowUp() {
+            const count = filteredData.filter(item => matchesView(item, 'attention')).length;
+            document.getElementById('attention-total').textContent = `ดูทั้งหมด ${count} วิชา`;
+            document.getElementById('follow-up-list').innerHTML = FOLLOW_UP.map(issue => {
+                const unavailable = issue.field && filteredData.every(item => item[issue.field] == null);
+                const total = filteredData.filter(item => needsFollowUp(item, issue)).length;
+                return `
+                    <button type="button" data-view="${issue.key}" aria-controls="course-list" ${unavailable ? 'disabled' : ''}
+                        class="w-full flex items-center gap-3 px-2 py-2.5 text-sm text-left rounded-lg">
+                        <span class="w-2 h-2 shrink-0 rounded-full" style="background:${issue.color}"></span>
+                        <span class="flex-1">${issue.label}</span>
+                        <strong class="tabular-nums" style="color:${issue.color}">${unavailable ? '–' : total + ' วิชา'}</strong>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                    </button>`;
+            }).join('');
+        }
+
+        function renderComparison(summary) {
+            const show = document.getElementById('track-filter').value === 'all';
+            document.getElementById('comparison').classList.toggle('hidden', !show);
+            document.getElementById('follow-up').classList.toggle('lg:col-span-2', show);
+            document.getElementById('follow-up').classList.toggle('lg:col-span-5', !show);
+            if (!show) return;
+            const columns = Object.keys(TRACK_LABELS).map(track => summarize(filteredData.filter(item => item.track === track)));
+            columns.push(summary);
+            const colors = ['#0284c7', '#7c3aed', '#475569'];
+            document.getElementById('comparison-body').innerHTML = METRICS.map(({ label }, i) => {
+                const cells = columns.map((column, j) => {
+                    const { count, percent } = column[i];
+                    const bar = percent === null ? '' : `
+                        <span class="text-xs text-slate-500">(${percent}%)</span>
+                        <span aria-hidden="true" class="block mt-1 h-1 rounded-full bg-slate-100">
+                            <span class="block h-full rounded-full" style="background:${colors[j]};width:${percent}%"></span>
+                        </span>`;
+                    return `<td class="p-2 whitespace-nowrap"><strong class="font-semibold">${count ?? '–'}</strong> ${bar}</td>`;
+                }).join('');
+                return `<tr><th scope="row" class="text-left text-slate-600 font-medium p-2">${label}</th>${cells}</tr>`;
+            }).join('');
         }
 
         function updateChart() {
@@ -1041,22 +1144,30 @@
         function renderTable() {
             const tbody = document.getElementById('table-body');
             const emptyState = document.getElementById('empty-table-state');
-            document.getElementById('track-counts').textContent = Object.entries(TRACK_LABELS)
-                .map(([track, label]) => {
-                    const count = filteredData.filter(item => item.track === track).length;
-                    return count ? `${label} ${count} วิชา` : '';
-                }).filter(Boolean).join(' · ');
-            
+            const view = document.getElementById('course-status').value;
+            const category = document.getElementById('course-category').value;
+            const normalize = value => value.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+            const query = normalize(document.getElementById('course-search').value);
+            const results = filteredData.filter(item =>
+                matchesView(item, view) && (!category || item.category === category) &&
+                (!query || [item.id, item.name, item.teacher].some(value => normalize(value).includes(query)))
+            );
+            document.querySelectorAll('[data-view]').forEach(button => {
+                button.setAttribute('aria-pressed', String(view !== 'all' && button.dataset.view === view));
+            });
+            const counts = Object.entries(TRACK_LABELS).map(([track, label]) => {
+                const count = results.filter(item => item.track === track).length;
+                return count ? `${label} ${count}` : '';
+            }).filter(Boolean);
+            document.getElementById('track-counts').textContent =
+                [`แสดง ${results.length} จาก ${filteredData.length} วิชา`, ...counts].join(' · ');
+
             tbody.innerHTML = '';
-
-            if (filteredData.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            } else {
-                emptyState.classList.add('hidden');
-            }
-
-            filteredData.forEach(item => {
+            document.querySelector('.table-container').scrollTop = 0;
+            emptyState.classList.toggle('hidden', results.length > 0);
+            results.forEach(item => {
+                const issues = FOLLOW_UP.filter(issue => needsFollowUp(item, issue))
+                    .map(issue => `<span class="block text-xs font-medium" style="color:${issue.color}">${issue.label}</span>`).join('');
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition-colors group";
                 
@@ -1080,7 +1191,7 @@
                 // ปรับขนาดของแต่ละ column ลงเพื่อให้แสดงผลกระชับขึ้น
                 tr.innerHTML = `
                     <td class="p-2 border-b border-slate-100 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(item.id)}</td>
-                    <td class="p-2 border-b border-slate-100 text-sm text-slate-800 break-words max-w-[200px]">${escapeHtml(item.name)}</td>
+                    <td class="p-2 border-b border-slate-100 text-sm text-slate-800 break-words max-w-[200px]">${escapeHtml(item.name)}${issues}</td>
                     <td class="p-2 border-b border-slate-100 text-xs text-slate-600 text-center whitespace-nowrap">
                         ${escapeHtml(item.term)} · ปี ${escapeHtml(item.year)}
                         <span class="block mt-1 rounded px-1 font-medium ${item.track === 'evening' ? 'bg-violet-50 text-violet-800' : 'bg-sky-50 text-sky-800'}">${TRACK_LABELS[item.track]}</span>
@@ -1119,24 +1230,10 @@
                 return '<span class="text-slate-400" title="ชีทไม่ได้ระบุสถานะ">–</span>';
             }
             if (status) {
-                return `<div class="flex justify-center"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i></div>`;
+                return `<div class="flex justify-center" role="img" aria-label="ดำเนินการแล้ว"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i></div>`;
             } else {
-                return `<div class="flex justify-center"><i data-lucide="circle" class="w-4 h-4 text-slate-300"></i></div>`;
+                return `<div class="flex justify-center" role="img" aria-label="ยังไม่ดำเนินการ"><i data-lucide="circle" class="w-4 h-4 text-slate-300"></i></div>`;
             }
-        }
-
-        function animateValue(id, end, duration = 1000) {
-            const obj = document.getElementById(id);
-            let startTimestamp = null;
-            const step = (timestamp) => {
-                if (!startTimestamp) startTimestamp = timestamp;
-                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                obj.innerHTML = Math.floor(progress * end);
-                if (progress < 1) {
-                    window.requestAnimationFrame(step);
-                }
-            };
-            window.requestAnimationFrame(step);
         }
 
         function showError(msg) {
