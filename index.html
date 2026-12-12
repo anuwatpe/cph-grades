@@ -81,6 +81,85 @@
         body:has(#course-detail[open]) { overflow: hidden; }
         .grade-line { display: grid; grid-template-columns: 2rem 1fr 3.5rem 4.4rem; gap: .5rem; align-items: center; }
 
+        body:has(#meeting[open]) { overflow: hidden; }
+        [data-freeze][aria-pressed="true"] { background: #fef3c7; color: #78350f; border-color: #fbbf24; }
+        #meeting {
+            width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; margin: 0;
+            background: #081527; color: #fff; border: none;
+        }
+        #meeting[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+        #meeting-stage {
+            container-type: inline-size; margin: auto; aspect-ratio: 16 / 9; width: min(100vw, calc((100dvh - 64px) * 16 / 9));
+            background: #f8fafc; color: #142e47; overflow: auto; font-variant-numeric: tabular-nums;
+        }
+        .slide { display: flex; flex-direction: column; min-height: 56.25cqw; padding: 3cqw 5cqw 2.2cqw; font-size: 2cqw; line-height: 1.4; }
+        .slide-top, .slide-foot, .slide-row { display: flex; align-items: center; justify-content: space-between; gap: 1.3cqw; }
+        .slide-top, .slide-foot { font-size: 1.45cqw; color: #476079; }
+        .slide-top strong { color: #026a9e; font-size: 1.85cqw; letter-spacing: .1em; }
+        .slide-foot { margin-top: auto; padding-top: 1.5cqw; border-top: 1px solid #ccdae4; }
+        .slide h2 { margin: 1.3cqw 0 1.7cqw; font-size: 3.5cqw; line-height: 1.25; font-weight: 600; }
+        .slide-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.5cqw; padding-bottom: 2cqw; }
+        .slide-note { font-size: 1.6cqw; color: #466078; }
+        .slide-row { display: grid; grid-template-columns: 22% 1fr 10% 12%; font-size: 2.3cqw; }
+        .slide-row b, .slide-row strong { text-align: right; font-weight: 500; }
+        .slide-row strong { color: #036ca0; font-size: 2.7cqw; }
+        .slide-meter { background: #dce8f0; border-radius: 1cqw; height: 1.6cqw; overflow: hidden; }
+        .slide-meter i { display: block; height: 100%; border-radius: inherit; }
+        .slide table { width: 100%; border-collapse: collapse; font-size: 1.95cqw; }
+        .slide th, .slide td { padding: .7cqw 1.1cqw; text-align: left; border-bottom: 1px solid #d5e1ec; }
+        .slide th { font-weight: 500; background: #e0eff7; color: #164666; }
+        .slide .comparison :is(th,td):not(:first-child) { text-align: right; }
+        .slide .comparison tr:last-child td { border: 0; color: #075985; font-weight: 500; }
+        .slide .tasks { table-layout: fixed; font-size: 1.62cqw; overflow-wrap: anywhere; }
+        .tasks th:first-child { width: 39%; }
+        .tasks th:nth-child(2) { width: 26%; }
+        .tasks small { display: block; color: #506981; font-size: 1.34cqw; }
+        .slide-chart { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1cqw; text-align: center; }
+        .slide-chart b { font-weight: 500; font-size: 2.2cqw; }
+        .slide-chart div div { display: flex; height: 15cqw; align-items: end; justify-content: center; border-bottom: 1px solid #9cb8ca; margin: .6cqw 0; }
+        .slide-chart i { width: 68%; background: #087eae; border-radius: .55cqw .55cqw 0 0; }
+        .slide-focus { color: #036b9d; font-size: 2.5cqw; font-weight: 500; }
+        .slide-cover { color: white; background: linear-gradient(118deg,#10253e 32%,#0b4563 100%); position: relative; isolation: isolate; }
+        .slide-cover .slide-top, .slide-cover .slide-foot { color: #c1dced; border-color: #ffffff35; }
+        .slide-cover .slide-top strong { color: #71ddfa; }
+        .slide-cover h2 { font-size: 5.2cqw; margin: .8cqw 0; }
+        .slide-cover .slide-main { align-items: flex-start; gap: .7cqw; }
+        .slide-cover .slide-main strong { max-width: 61cqw; font-size: 2.3cqw; color: #75e5d3; font-weight: 500; }
+        .cover-bars { display: flex; gap: 1.35cqw; position: absolute; right: 5cqw; bottom: 13cqw; align-items: end; z-index: -1; }
+        .cover-bars i { width: 4.7cqw; border-radius: 1cqw; background: linear-gradient(#6fdeed, #1c86ac); }
+        .cover-bars i:nth-child(2n) { background: linear-gradient(#69e7c8,#238a98); }
+        .meeting-controls { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 64px; padding: 8px; }
+        .meeting-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; border-radius: 9px; padding: 0 12px; color: #e0f2fe; background: #213952; font-size: 14px; }
+        .meeting-controls button:hover { background: #325371; }
+        .meeting-controls button:disabled { opacity: .35; }
+        .meeting-controls svg { width: 19px; height: 19px; }
+        #slide-number { min-width: 6em; text-align: center; font-variant-numeric: tabular-nums; }
+        @media (max-width: 720px) {
+            .meeting-controls { gap: 5px; }
+            .meeting-controls button { padding: 0 8px; font-size: 12px; }
+            .meeting-controls button span:not([data-freeze-label]) { display: none; }
+            #slide-number { min-width: 4.5em; font-size: 13px; }
+        }
+        @media (orientation: portrait) {
+            #meeting-stage { width: 100vw; height: 100%; aspect-ratio: auto; }
+            .slide { min-height: 100%; font-size: 4cqw; padding: 6cqw 4cqw; }
+            .slide .slide-main { gap: 4cqw; padding-bottom: 5cqw; }
+            .slide-cover .slide-main { justify-content: flex-start; padding-top: 9cqw; }
+            .slide-cover .slide-main strong { max-width: none; }
+            .cover-bars { position: static; order: 1; margin: auto 0 0 auto; padding-top: 4cqw; }
+            .slide .slide-top strong, .slide-cover .slide-main strong, .slide-row strong, .slide-focus { font-size: 4.4cqw; }
+            .slide h2 { font-size: 6cqw; margin: 5cqw 0; }
+            .slide-row { font-size: 3.6cqw; grid-template-columns: 34% 1fr 11% 14%; }
+            .slide :is(.slide-note, .slide-top, .slide-foot, table, .tasks) { font-size: 3.2cqw; }
+            .slide .tasks small { font-size: 2.9cqw; }
+            .slide th, .slide td { padding: 2cqw .6cqw; }
+            .slide-chart { grid-template-columns: 1fr; gap: 2cqw; }
+            .slide-chart > div { display: grid; grid-template-columns: 10% 1fr 14% 20%; gap: 1cqw; align-items: center; font-size: 3.4cqw; }
+            .slide-chart div div { grid-column: 2; grid-row: 1; height: 3cqw; border: 0; justify-content: start; }
+            .slide-chart i { height: 100% !important; width: var(--bar); }
+            .slide-chart b { grid-column: 1; grid-row: 1; font-size: 3.6cqw; }
+            .slide-chart .slide-note { font-size: 3cqw; }
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -102,7 +181,7 @@
                 <div class="flex items-center gap-3 text-xs text-slate-300 flex-shrink-0 ml-3">
                     <div class="hidden md:block text-right">
                         <span id="loaded-at" role="status">กำลังโหลดข้อมูล...</span>
-                        <span class="block">โหลดอัตโนมัติทุก 5 นาที</span>
+                        <span id="refresh-mode" class="block">โหลดอัตโนมัติทุก 5 นาที</span>
                     </div>
                     <button id="refresh" type="button" aria-label="รีเฟรชข้อมูล" title="รีเฟรชข้อมูล · โหลดอัตโนมัติทุก 5 นาที"
                         class="flex items-center gap-2 rounded-lg border border-slate-500 p-2 hover:bg-slate-700 disabled:opacity-60">
@@ -134,7 +213,7 @@
         <div id="dashboard-content" class="hidden space-y-6">
             <div id="source-warning" role="status" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <p id="source-warning-message"></p>
-                <button type="button" onclick="fetchData()" class="mt-2 font-medium underline">ลองโหลดใหม่</button>
+                <button type="button" id="source-retry" onclick="fetchData()" class="disabled:opacity-50 mt-2 font-medium underline">ลองโหลดใหม่</button>
             </div>
             
             <!-- Filter & Action Bar -->
@@ -203,6 +282,22 @@
                     <a id="presentation-sheet-link" target="_blank" rel="noopener" class="hidden w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-sm font-medium whitespace-nowrap">
                         <i data-lucide="calendar-clock" class="w-4 h-4"></i> ดูตารางนำเสนอ
                     </a>
+                </div>
+                <div class="w-full flex items-center flex-wrap gap-2 border-t border-slate-100 pt-3 text-sm">
+                    <div class="mr-auto w-full lg:w-auto">
+                        <p id="meeting-scope" class="font-medium text-slate-700"></p>
+                        <p id="freeze-state" role="status" class="text-xs text-amber-800"></p>
+                        <p id="meeting-message" role="status" class="text-xs text-slate-600"></p>
+                    </div>
+                    <button type="button" data-freeze aria-pressed="false" class="flex items-center gap-2 rounded-lg border border-slate-200 text-slate-700 px-3 py-2 hover:bg-slate-50">
+                        <i data-lucide="pause-circle" class="w-4 h-4"></i><span data-freeze-label>ตรึงข้อมูล</span>
+                    </button>
+                    <button type="button" id="export-executive" class="flex items-center gap-2 rounded-lg border border-sky-200 text-sky-800 bg-sky-50 px-3 py-2 hover:bg-sky-100 disabled:opacity-50">
+                        <i data-lucide="file-chart-column" class="w-4 h-4"></i>รายงานผู้บริหาร PDF
+                    </button>
+                    <button type="button" id="present" aria-haspopup="dialog" class="flex items-center justify-center w-full sm:w-auto gap-2 rounded-lg bg-sky-700 text-white px-4 py-2 hover:bg-sky-800 disabled:opacity-50">
+                        <i data-lucide="presentation" class="w-4 h-4"></i>นำเสนอ
+                    </button>
                 </div>
             </div>
 
@@ -409,6 +504,17 @@
         </div>
     </main>
 
+    <dialog id="meeting" aria-label="นำเสนอผลการศึกษา">
+        <div id="meeting-stage" tabindex="0" aria-live="polite" aria-atomic="true"></div>
+        <div class="meeting-controls">
+            <button type="button" id="prev-slide" aria-label="หน้าก่อนหน้า"><i data-lucide="chevron-left"></i><span>ก่อนหน้า</span></button>
+            <span id="slide-number"></span>
+            <button type="button" id="next-slide" aria-label="หน้าถัดไป"><span>ถัดไป</span><i data-lucide="chevron-right"></i></button>
+            <button type="button" data-freeze aria-pressed="false"><span data-freeze-label>ตรึงข้อมูล</span></button>
+            <button type="button" id="exit-meeting" aria-label="จบการนำเสนอ"><i data-lucide="x"></i><span>จบการนำเสนอ</span></button>
+        </div>
+    </dialog>
+
     <dialog id="course-detail" aria-labelledby="detail-title" class="rounded-2xl shadow-xl bg-white text-slate-800">
         <header class="sticky top-0 z-10 flex justify-between items-start gap-3 bg-slate-800 text-white p-4 sm:px-6">
             <div>
@@ -429,7 +535,7 @@
             <p lang="en" class="text-center sm:text-left">&copy; 2026 <strong>GRACE</strong> · Grade Review and Academic Curriculum Evaluation</p>
             <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
                  <p>Created by Anuwat Pengput</p>
-                 <span id="app-version" class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">v1.2.0</span>
+                 <span id="app-version" class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">v1.3.0</span>
                  <p class="hidden sm:block">|</p>
                  <p>แหล่งข้อมูล Google Sheets</p>
             </div>
@@ -489,6 +595,8 @@
         let gradeUnit = 'count';
         let exporting = false;
         let refreshing = false;
+        let frozen = false;
+        let refreshGeneration = 0;
         let lastAttempt = 0;
         let refreshTimer;
         let loadedSources = [];
@@ -507,6 +615,7 @@
             document.getElementById('presentation-sheet-link').href = `${PRESENTATION_SHEET_URL}&output=html`;
             setupCourseList();
             setupCourseReview();
+            setupMeeting();
             document.querySelectorAll('[data-unit]').forEach(button => button.addEventListener('click', () => {
                 gradeUnit = button.dataset.unit;
                 document.querySelectorAll('[data-unit]').forEach(option => option.setAttribute('aria-pressed', String(option.dataset.unit === gradeUnit)));
@@ -590,7 +699,8 @@
         }
 
         async function fetchData() {
-            if (refreshing) return;
+            if (refreshing || frozen) return;
+            const generation = refreshGeneration;
             refreshing = true;
             lastAttempt = Date.now();
             clearTimeout(refreshTimer);
@@ -604,23 +714,28 @@
                 document.getElementById('error-state').classList.add('hidden');
             }
             try {
-                await loadSources();
+                await loadSources(generation);
             } finally {
                 refreshing = false;
-                refresh.disabled = false;
+                refresh.disabled = frozen;
                 refresh.querySelector('svg')?.classList.remove('animate-spin');
-                refreshTimer = setTimeout(() => {
-                    if (!document.hidden) fetchData();
-                }, Math.max(0, REFRESH_MS - (Date.now() - lastAttempt)));
+                if (generation !== refreshGeneration) {
+                    if (!frozen) fetchData();
+                } else {
+                    refreshTimer = setTimeout(() => {
+                        if (!document.hidden) fetchData();
+                    }, Math.max(0, REFRESH_MS - (Date.now() - lastAttempt)));
+                }
             }
         }
 
-        async function loadSources() {
+        async function loadSources(generation) {
             const [archive, presentation, ...semesters] = await Promise.allSettled([
                 readCsv(ARCHIVE_CSV_URL, { header: true, transformHeader: header => header.trim() }).then(readArchiveCourses),
                 readCsv(`${PRESENTATION_SHEET_URL}&output=csv`).then(readPresentationSlots),
                 ...TERM_SHEETS.map(sheet => readCsv(sheet.url).then(csv => readTermCourses(csv, sheet)))
             ]);
+            if (generation !== refreshGeneration || frozen) return;
             const errors = [];
             if (archive.status === 'rejected') errors.push(`ชีทภาคการศึกษาเดิม: ${archive.reason.message}`);
             const termCourses = semesters.flatMap((result, index) => {
@@ -635,6 +750,7 @@
                 document.getElementById('source-warning').classList.remove('hidden');
                 document.getElementById('source-warning-message').textContent =
                     'โหลดข้อมูลใหม่ไม่ครบ กำลังแสดงข้อมูลเดิม · ' + errors.join(' | ');
+                if (document.getElementById('meeting').open) renderSlide(true);
                 return;
             }
             const archiveCourses = archive.status === 'fulfilled' ? archive.value : [];
@@ -1004,6 +1120,7 @@
                     timeZone: 'Asia/Bangkok'
                 });
                 document.getElementById('loaded-at').textContent = `โหลดข้อมูลเมื่อ ${loadedAt} (เวลาไทย)`;
+                if (document.getElementById('meeting').open) renderSlide(true);
                 const dialog = document.getElementById('course-detail');
                 if (dialog.open && detailCourse) {
                     const matches = courseData.filter(item =>
@@ -1038,6 +1155,7 @@
             updateDashboard();
             updateChart();
             renderTable();
+            updateMeetingControls();
         }
 
         const METRICS = [
@@ -1301,11 +1419,7 @@
             }).join('');
 
             // Schedule rows without a course have no responsible teacher or course ID to filter on.
-            const track = document.getElementById('track-filter').value;
-            const termSelected = !selectedTerms.length || selectedTerms.includes(PRESENTATION_TERM);
-            const slots = unmatchedSlots.filter(slot => termSelected &&
-                (track === 'all' || track === slot.track) &&
-                (!selectedYears.length || slot.years.some(year => selectedYears.includes(year))));
+            const slots = filteredSlots();
             const details = document.getElementById('schedule-review');
             details.classList.toggle('hidden', !slots.length);
             document.getElementById('schedule-review-title').textContent =
@@ -1317,6 +1431,14 @@
                     <span class="block text-slate-600">${escapeHtml(slot.date)} เวลา ${escapeHtml(slot.time)} น. · ${escapeHtml(slot.issue)}</span>
                 </li>`;
             }).join('');
+        }
+
+        function filteredSlots() {
+            const track = document.getElementById('track-filter').value;
+            const termSelected = !selectedTerms.length || selectedTerms.includes(PRESENTATION_TERM);
+            return unmatchedSlots.filter(slot => termSelected &&
+                (track === 'all' || track === slot.track) &&
+                (!selectedYears.length || slot.years.some(year => selectedYears.includes(year))));
         }
 
         function renderFollowUp() {
@@ -1592,6 +1714,197 @@
             lucide.createIcons();
         }
 
+        // Presentation and executive PDF use the dashboard scope, independent of table searches.
+        function meetingSummary() {
+            const rows = filteredData;
+            const { counts, total, courses } = gradeDistribution(rows);
+            const scored = total - counts[GRADE_LABELS.indexOf('I')];
+            const points = counts.reduce((sum, count, i) => sum + count * (GRADE_POINTS[GRADE_LABELS[i]] || 0), 0);
+            const mean = scored ? (points / scored).toFixed(2) : '–';
+            const criteria = CRITERIA_STATUSES.map(({ key }) => rows.filter(item => item.criteria?.status === key).length);
+            const professional = criteria.reduce((sum, count) => sum + count, 0);
+            const tracks = Object.entries(TRACK_LABELS).flatMap(([key, label]) => {
+                const group = rows.filter(item => item.track === key);
+                return group.length ? [{ label, metrics: summarize(group) }] : [];
+            });
+            const metrics = summarize(rows);
+            const columns = tracks.length > 1 ? [...tracks, { label: 'รวม', metrics }] : tracks;
+            const table = METRICS.map(({ label }, i) => [label, ...columns.map(column => {
+                const { count, percent } = column.metrics[i];
+                return percent == null ? String(count ?? '–') : `${count} (${percent}%)`;
+            })]);
+            const tasks = [];
+            for (const item of rows) {
+                const issues = FOLLOW_UP.filter(issue => needsFollowUp(item, issue)).map(issue => issue.label);
+                for (const check of QUALITY_CHECKS) if (item.checks[check.key]) issues.push(check.label);
+                if (item.review.i) issues.push(item.review.i);
+                if (item.review.size) issues.push(item.review.size);
+                if (issues.length) tasks.push({ item, issues });
+            }
+            const countView = key => {
+                const issue = FOLLOW_UP.find(entry => entry.key === key);
+                if (issue?.field && !rows.some(row => row[issue.field] != null)) return null;
+                return rows.filter(row => matchesView(row, key)).length;
+            };
+            const follow = ['unsubmitted', 'unpresented', 'review-i', 'review-size', 'quality'].map(key => countView(key));
+            const scope = [
+                selectedTerms.length ? 'ภาคเรียนที่ ' + selectedTerms.join(', ') : 'ทุกภาคการศึกษา',
+                document.getElementById('track-filter').selectedOptions[0].textContent,
+                selectedYears.length ? 'ชั้นปี ' + selectedYears.join(', ') : 'ทุกชั้นปี'
+            ].join(' · ');
+            return {
+                ...reportMetadata(), scope, metrics, columns, table, tasks, follow, criteria, professional,
+                total, counts, courses, scored, mean, n: rows.length, frozen,
+                unmatched: filteredSlots().length,
+                shares: counts.map(count => total ? (100 * count / total).toFixed(1) + '%' : '–')
+            };
+        }
+
+        const numberTH = n => n.toLocaleString('th-TH');
+        const TASKS_PER_PAGE = 4;
+        let slide = 0;
+        let taskPage = 0;
+        let meetingFullscreen = false;
+
+        function updateMeetingControls() {
+            const count = filteredData.length;
+            document.getElementById('meeting-scope').textContent = `สรุปสำหรับประชุม · ${count} วิชาตามตัวกรองด้านบน`;
+            document.getElementById('present').disabled = !count;
+            document.getElementById('export-executive').disabled = exporting || !count;
+            document.querySelectorAll('[data-freeze]').forEach(button => {
+                button.setAttribute('aria-pressed', String(frozen));
+                button.querySelector('[data-freeze-label]').textContent = frozen ? 'ใช้ข้อมูลสด' : 'ตรึงข้อมูล';
+            });
+            const stamp = document.getElementById('loaded-at').textContent;
+            document.getElementById('refresh-mode').textContent = frozen ? 'ตรึงข้อมูลอยู่' : 'โหลดอัตโนมัติทุก 5 นาที';
+            document.getElementById('freeze-state').textContent = frozen ? 'ตรึงข้อมูลอยู่ · ' + stamp : '';
+            const refresh = document.getElementById('refresh');
+            refresh.disabled = frozen || refreshing;
+            refresh.title = frozen ? 'ตรึงข้อมูลอยู่ กดใช้ข้อมูลสดเพื่อรีเฟรช' : 'รีเฟรชข้อมูล · โหลดอัตโนมัติทุก 5 นาที';
+            document.getElementById('source-retry').disabled = frozen;
+        }
+
+        function toggleFreeze() {
+            frozen = !frozen;
+            if (frozen) {
+                clearTimeout(refreshTimer);
+                refreshGeneration++;
+            } else if (!refreshing) {
+                fetchData();
+            }
+            updateMeetingControls();
+            if (document.getElementById('meeting').open) renderSlide();
+        }
+
+        function setupMeeting() {
+            const dialog = document.getElementById('meeting');
+            document.querySelectorAll('[data-freeze]').forEach(button => button.addEventListener('click', toggleFreeze));
+            document.getElementById('export-executive').addEventListener('click', () => exportReport('executive'));
+            document.getElementById('present').addEventListener('click', async () => {
+                slide = taskPage = 0;
+                renderSlide();
+                dialog.showModal();
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    try {
+                        await document.documentElement.requestFullscreen();
+                        meetingFullscreen = true;
+                        if (!dialog.open && document.fullscreenElement) await document.exitFullscreen();
+                    } catch { /* The dialog also fills the viewport without fullscreen permission. */ }
+                }
+            });
+            document.getElementById('exit-meeting').addEventListener('click', () => dialog.close());
+            dialog.addEventListener('close', () => {
+                if (meetingFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                meetingFullscreen = false;
+            });
+            document.addEventListener('fullscreenchange', () => {
+                if (meetingFullscreen && !document.fullscreenElement && dialog.open) dialog.close();
+            });
+            document.getElementById('prev-slide').addEventListener('click', () => moveSlide(-1));
+            document.getElementById('next-slide').addEventListener('click', () => moveSlide(1));
+            document.addEventListener('keydown', event => {
+                if (!dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+                if (['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(event.key)) {
+                    event.preventDefault();
+                    moveSlide(['ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 1);
+                }
+            });
+        }
+
+        function moveSlide(step) {
+            const button = document.getElementById(step > 0 ? 'next-slide' : 'prev-slide');
+            if (button.disabled) return;
+            if (slide === 5 && (step > 0 || taskPage > 0)) taskPage += step;
+            else slide += step;
+            renderSlide();
+        }
+
+        function renderSlide(keepScroll = false) {
+            const s = meetingSummary();
+            const stage = document.getElementById('meeting-stage');
+            const previousScroll = stage.scrollTop;
+            const pages = Math.max(1, Math.ceil(s.tasks.length / TASKS_PER_PAGE));
+            taskPage = Math.min(taskPage, pages - 1);
+            const titles = ['การทบทวนผลการศึกษา', 'ความก้าวหน้าการทบทวนเกรด', 'การกระจายเกรดและเกรดเฉลี่ย',
+                s.columns.length > 1 ? 'เปรียบเทียบภาคปกติและภาคนอกเวลา' : 'ผลการดำเนินงานตามภาคที่เลือก',
+                'ผลตามเกณฑ์วิชาชีพ', 'รายวิชาที่ต้องติดตามและตรวจสอบ'];
+            const meter = (label, count, pct, color) => `<div class="slide-row"><span>${label}</span>
+                <div class="slide-meter"><i style="background:${color};width:${pct ?? 0}%"></i></div>
+                <b>${count ?? '–'}</b><strong>${pct == null ? '–' : pct + '%'}</strong></div>`;
+            const note = text => `<p class="slide-note">${escapeHtml(text)}</p>`;
+            const title = `<h2>${titles[slide]}</h2>`;
+            const statusNote = 'ร้อยละเทียบกับจำนวนวิชาในแต่ละกลุ่ม · เครื่องหมาย – หมายถึงไม่มีข้อมูลที่ยืนยันได้';
+            let body;
+            if (slide === 0) {
+                body = `<div aria-hidden="true" class="cover-bars">${[8, 17, 13, 25, 31].map(h => `<i style="height:${h}cqw"></i>`).join('')}</div>
+                    <strong>${escapeHtml(s.scope.split(' · ')[0])}</strong>${title}
+                    <p>${escapeHtml(s.program)}</p><p>${escapeHtml(s.college)}</p>`;
+            } else if (slide === 1) {
+                body = `<p class="slide-focus">รายวิชาทั้งหมด ${s.n} วิชา</p>` +
+                    METRICS.slice(1).map(({ label, color }, i) => meter(label, s.metrics[i + 1].count, s.metrics[i + 1].percent, color)).join('') +
+                    note(statusNote);
+            } else if (slide === 2) {
+                const max = Math.max(...s.counts, 1);
+                body = s.total ? `<p class="slide-focus">เกรดเฉลี่ย ${s.mean} <span class="slide-note">จาก ${numberTH(s.scored)} ผลเกรด ไม่รวม I</span></p>
+                    <div class="slide-chart">${s.counts.map((n, i) => `<div><span>${numberTH(n)}</span>
+                    <div><i style="--bar:${100 * n / max}%;height:var(--bar)"></i></div>
+                    <b>${GRADE_LABELS[i]}</b><p class="slide-note">${s.shares[i]}</p></div>`).join('')}</div>` +
+                    note(`ใช้ ${s.courses} จาก ${s.n} วิชาที่มีข้อมูลครบและยอดตรง · ร้อยละจาก ${numberTH(s.total)} ผลเกรด รวม I`)
+                    : note('ยังไม่มีรายวิชาที่มีข้อมูลเกรดครบและยอดตรงตามตัวกรองนี้');
+            } else if (slide === 3) {
+                body = `<table class="comparison"><thead><tr><th>สถานะ</th>${s.columns.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
+                    <tbody>${s.table.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>` +
+                    note(s.columns.length > 1 ? statusNote : 'แสดงข้อมูลเฉพาะภาคที่มีรายวิชาตามตัวกรอง · – หมายถึงไม่มีข้อมูลที่ยืนยันได้');
+            } else if (slide === 4) {
+                body = s.professional ? `<p class="slide-focus">ผ่าน ${s.criteria[0]} จาก ${s.professional} วิชาชีพ</p>` +
+                    CRITERIA_STATUSES.map(({ label, color }, i) =>
+                        meter(label, s.criteria[i], Math.round(getCriteriaPercentage(s.criteria[i], s.criteria)), color)).join('') +
+                    note('เกณฑ์ผ่านคือเกรด C ขึ้นไป · คิดร้อยละจากวิชาชีพทั้งหมด รวมวิชาที่รอผลสรุป')
+                    : note('ไม่มีรายวิชาชีพตามตัวกรองนี้');
+            } else {
+                const start = taskPage * TASKS_PER_PAGE;
+                const batch = s.tasks.slice(start, start + TASKS_PER_PAGE);
+                body = batch.length ? note(`รายการที่ ${start + 1}–${start + batch.length} จาก ${s.tasks.length} วิชา`) +
+                    `<table class="tasks"><thead><tr><th>รายวิชา</th><th>ผู้รับผิดชอบ</th><th>ประเด็นติดตาม</th></tr></thead><tbody>` +
+                    batch.map(({ item, issues }) => `<tr><td>${escapeHtml(item.name)}
+                        <small>${escapeHtml([item.id, TRACK_LABELS[item.track], item.term, 'ปี ' + item.year].join(' · '))}</small></td>
+                        <td>${escapeHtml(item.teacher)}</td><td>${escapeHtml(issues.join(' · '))}</td></tr>`).join('') + '</tbody></table>'
+                    : note('ไม่มีรายการที่ต้องติดตามเพิ่มเติม');
+                if (s.unmatched) body += note(`มีตารางนำเสนอที่จับคู่ไม่ได้อีก ${s.unmatched} รายการ โปรดตรวจสอบในแดชบอร์ด`);
+            }
+            const notice = (s.warning ? 'โปรดตรวจสอบแหล่งข้อมูล · ' : '') + (s.frozen ? 'ตรึงข้อมูลอยู่' : 'อัปเดตทุก 5 นาที');
+            stage.innerHTML = `<section class="slide ${slide === 0 ? 'slide-cover' : ''}">
+                <div class="slide-top"><strong>GRACE</strong><span>${escapeHtml(s.scope)}</span></div>
+                ${slide === 0 ? '' : title}<div class="slide-main">${body}</div>
+                <div class="slide-foot"><span>${escapeHtml(s.stamp)}</span><span>${notice}</span></div></section>`;
+            stage.scrollTop = keepScroll ? previousScroll : 0;
+            document.getElementById('prev-slide').disabled = slide === 0;
+            document.getElementById('next-slide').disabled = slide === 5 && taskPage === pages - 1;
+            if (document.activeElement?.disabled && document.getElementById('meeting').open) stage.focus({ preventScroll: true });
+            document.getElementById('slide-number').textContent = `${slide + 1} / 6` +
+                (slide === 5 && pages > 1 ? ` · ชุด ${taskPage + 1}/${pages}` : '');
+        }
+
         // Capture the same filtered rows and labels for both download formats.
         function captureReport() {
             const rows = listResults.slice();
@@ -1622,15 +1935,17 @@
                     grades: GRADE_FIELDS.map(field => item.hasGrades ? item.grades[field] : null)
                 };
             });
+            return { ...reportMetadata(), rows, details, filters, summary, title: 'รายงานทบทวนเกรดรายวิชา' };
+        }
+
+        function reportMetadata() {
             const now = new Date();
             const localDate = new Intl.DateTimeFormat('sv-SE', {
                 timeZone: 'Asia/Bangkok', dateStyle: 'short', timeStyle: 'medium'
             }).format(now).replace(/\D/g, '');
             const appName = document.getElementById('app-name').textContent;
             return {
-                rows, details, filters, summary,
                 source: `${appName} ${document.getElementById('app-version').textContent}`,
-                title: 'รายงานทบทวนเกรดรายวิชา',
                 program: `หลักสูตรสาธารณสุขศาสตรบัณฑิต ${document.getElementById('program-name').textContent}`,
                 college: document.getElementById('college-name').textContent,
                 stamp: document.getElementById('loaded-at').textContent,
@@ -1640,6 +1955,7 @@
         }
 
         function updateExportButtons() {
+            document.getElementById('export-executive').disabled = exporting || !filteredData.length;
             for (const format of ['excel', 'pdf']) {
                 document.getElementById('export-' + format).disabled = exporting || !listResults.length;
             }
@@ -1658,18 +1974,19 @@
         }
 
         async function exportReport(format) {
-            if (exporting || !listResults.length) return;
-            const message = document.getElementById('export-message');
+            const executive = format === 'executive';
+            if (exporting || !(executive ? filteredData : listResults).length) return;
+            const message = document.getElementById(executive ? 'meeting-message' : 'export-message');
             exporting = true;
             updateExportButtons();
             message.textContent = 'กำลังสร้างรายงาน…';
             try {
-                const report = captureReport();
+                const report = executive ? meetingSummary() : captureReport();
                 const excel = format === 'excel';
-                const file = excel ? await buildExcel(report) : await buildPdf(report);
+                const file = excel ? await buildExcel(report) : await buildPdf(report, executive);
                 const anchor = document.createElement('a');
                 anchor.href = URL.createObjectURL(file);
-                anchor.download = report.filename + (excel ? '.xlsx' : '.pdf');
+                anchor.download = report.filename + (executive ? '-summary' : '') + (excel ? '.xlsx' : '.pdf');
                 document.body.appendChild(anchor);
                 anchor.click();
                 anchor.remove();
@@ -1748,7 +2065,89 @@
 
         const DASHBOARD_URL = 'https://anuwatpe.github.io/cph-grades/';
         let reportFonts;
-        async function buildPdf(report) {
+        function executiveDocument(s) {
+            const navy = '#143652', blue = '#026a97', muted = '#496176';
+            const heading = text => ({ text, bold: true, fontSize: 14, color: navy, margin: [0, 13, 0, 5] });
+            const caption = text => ({ text, fontSize: 9.5, color: muted, margin: [0, 4, 0, 0] });
+            const simple = { hLineWidth: () => 0, vLineWidth: () => 0, paddingTop: () => 4, paddingBottom: () => 4 };
+            const matrix = [['สถานะรายวิชา', ...s.columns.map(col => col.label)], ...s.table];
+            const comparison = {
+                table: { widths: [145, ...s.columns.map(() => '*')], body: matrix.map((row, i) => row.map((text, j) => ({
+                    text, bold: !i || i === 1, color: !i ? 'white' : navy, alignment: j ? 'center' : 'left',
+                    fillColor: !i ? '#155471' : i % 2 ? '#eef6fa' : 'white', margin: [5, 0, 5, 0]
+                }))) }, layout: simple
+            };
+            const max = Math.max(...s.counts, 1);
+            const chart = {
+                table: { widths: GRADE_LABELS.map(() => '*'), body: [
+                    s.counts.map(n => ({ text: numberTH(n), alignment: 'center', bold: true, color: navy })),
+                    s.counts.map(n => {
+                        const height = 70 * n / max;
+                        return { canvas: [
+                            { type: 'rect', x: 0, y: 0, w: 48, h: 70, color: '#f1f6fa' },
+                            { type: 'rect', x: 0, y: 70 - height, w: 48, h: height, color: '#1482aa' }
+                        ] };
+                    }),
+                    GRADE_LABELS.map((grade, i) => ({ alignment: 'center', stack: [
+                        { text: grade, bold: true, fontSize: 11 }, { text: s.shares[i], color: muted, fontSize: 10 }
+                    ] }))
+                ] }, layout: { ...simple, paddingTop: () => 1, paddingBottom: () => 1 }
+            };
+            const indicators = (labels, values, colors) => ({
+                table: { widths: labels.map(() => '*'), body: [labels.map((text, i) => ({
+                    fillColor: '#f0f6fa', alignment: 'center', stack: [
+                        { text, fontSize: 10, color: muted },
+                        { text: values[i], fontSize: 14, bold: true, color: colors?.[i] || navy }
+                    ]
+                }))] }, layout: simple
+            });
+            return {
+                pageSize: 'A4', pageMargins: [36, 30, 36, 55],
+                info: { title: 'สรุปผลการศึกษาสำหรับผู้บริหาร', creator: s.source },
+                defaultStyle: { font: 'Kanit', fontSize: 10.5, color: navy },
+                footer: {
+                    margin: [36, 0, 36, 0],
+                    stack: [
+                        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 523, y2: 0, lineWidth: 1, lineColor: '#cadee8' }] },
+                        { columns: [{ text: 'ส่งออกจาก ' + s.source, link: DASHBOARD_URL, bold: true, color: blue },
+                            { text: s.stamp + (s.frozen ? ' · ตรึงข้อมูล' : ''), width: 'auto', color: muted }], margin: [0, 7, 0, 0], fontSize: 9.5 }
+                    ]
+                },
+                content: [
+                    { columns: [
+                        { stack: [
+                            { text: 'GRACE    /    รายงานผู้บริหาร', color: blue, bold: true, fontSize: 12 },
+                            { text: 'สรุปผลการทบทวนเกรด', fontSize: 23, bold: true, margin: [0, 1, 0, 2] },
+                            { text: s.program, bold: true, fontSize: 11 },
+                            { text: s.college, color: muted }
+                        ] },
+                        { width: 74, alignment: 'center', stack: [
+                            { qr: DASHBOARD_URL, fit: 61, eccLevel: 'M', margin: [0, 5, 0, 6] },
+                            { text: 'ข้อมูลล่าสุด', link: DASHBOARD_URL, color: blue, fontSize: 9.5 }
+                        ] }
+                    ] },
+                    { text: s.scope, color: blue, bold: true, margin: [0, 5, 0, 0] },
+                    ...(s.warning ? [{ text: 'โหลดข้อมูลไม่ครบหรือกำลังใช้ข้อมูลเดิม โปรดตรวจสอบสถานะแหล่งข้อมูลใน GRACE', color: '#9f1239' }] : []),
+                    heading(s.columns.length > 1 ? 'เปรียบเทียบภาคปกติและภาคนอกเวลา' : 'ความก้าวหน้าตามตัวกรอง'),
+                    comparison,
+                    caption('ร้อยละเทียบกับจำนวนรายวิชาในแต่ละคอลัมน์ · เครื่องหมาย – หมายถึงไม่มีข้อมูลที่ยืนยันได้'),
+                    heading(`การกระจายเกรด   ·   ${numberTH(s.total)} ผลเกรด   ·   เกรดเฉลี่ย ${s.mean}`),
+                    s.total ? chart : { text: 'ยังไม่มีข้อมูลเกรดที่พร้อมคำนวณ', color: muted },
+                    caption(`ข้อมูลครบและยอดตรง ${s.courses} จาก ${s.n} วิชา · ร้อยละรวม I · เกรดเฉลี่ยจาก ${numberTH(s.scored)} ผลเกรด ไม่รวม I`),
+                    heading(`เกณฑ์วิชาชีพ   ·   ${s.professional} วิชา`),
+                    s.professional ? indicators(CRITERIA_STATUSES.map(c => c.label),
+                        s.criteria.map(n => `${n} วิชา (${Math.round(100 * n / s.professional)}%)`), CRITERIA_STATUSES.map(c => c.color))
+                        : { text: 'ไม่มีรายวิชาชีพตามตัวกรองนี้', color: muted },
+                    caption('เกณฑ์ผ่านคือเกรด C ขึ้นไป · คิดจากวิชาชีพทั้งหมด รวมวิชาที่รอผลสรุป ผลรวมร้อยละอาจคลาดเคลื่อนจากการปัดเศษ'),
+                    heading(`ประเด็นติดตามและตรวจสอบ   ·   ${s.tasks.length} วิชา`),
+                    indicators(['ยังไม่ส่งเกรด', 'ยังไม่นำเสนอ', 'มีเกรด I', 'ตรวจยอดนักศึกษา', 'ตรวจข้อมูล'], s.follow.map(n => n == null ? '–' : n + ' วิชา')),
+                    caption('แสดงประเด็นสำคัญที่อาจซ้ำกันในรายวิชาเดียว ดูรายละเอียดทุกรายการใน GRACE' +
+                        (s.unmatched ? ` · ตารางนำเสนอที่จับคู่ไม่ได้ ${s.unmatched} รายการ` : ''))
+                ]
+            };
+        }
+
+        async function buildPdf(report, executive = false) {
             if (!window.pdfMake) await loadLibrary('https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js',
                 'sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs');
             if (!reportFonts) {
@@ -1762,6 +2161,15 @@
                 }));
                 reportFonts = Object.fromEntries(fonts);
             }
+            const doc = executive ? executiveDocument(report) : courseDocument(report);
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('PDF generation timeout')), 45000);
+                pdfMake.createPdf(doc, null, { Kanit: { normal: 'Regular.ttf', bold: 'SemiBold.ttf' } }, reportFonts)
+                    .getBlob(blob => { clearTimeout(timeout); resolve(blob); });
+            });
+        }
+
+        function courseDocument(report) {
             const headers = ['รหัส / ภาค', 'รายวิชา / ผู้รับผิดชอบ', 'สถานะ', 'เกณฑ์วิชาชีพ / ติดตาม', ...GRADE_LABELS, 'รวม'];
             const watchGrades = {
                 'D+': { bold: true, color: '#713f12', fillColor: '#fef08a' },
@@ -1782,7 +2190,7 @@
                     }))
                 ]);
             }
-            const doc = {
+            return {
                 pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [22, 26, 22, 34],
                 info: { title: report.title, creator: report.source },
                 defaultStyle: { font: 'Kanit', fontSize: 9, lineHeight: 1.1 },
@@ -1819,11 +2227,6 @@
                           hLineColor: () => '#cbd5e1', vLineColor: () => '#cbd5e1', paddingLeft: () => 3, paddingRight: () => 3 } }
                 ]
             };
-            return new Promise((resolve, reject) => {
-                const timeout = setTimeout(() => reject(new Error('PDF generation timeout')), 45000);
-                pdfMake.createPdf(doc, null, { Kanit: { normal: 'Regular.ttf', bold: 'SemiBold.ttf' } }, reportFonts)
-                    .getBlob(blob => { clearTimeout(timeout); resolve(blob); });
-            });
         }
 
         function getStatusIcon(status) {
