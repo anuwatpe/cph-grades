@@ -404,7 +404,7 @@
             <p>&copy; 2026 ระบบติดตามการทบทวนเกรดรายวิชา. All rights reserved.</p>
             <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
                  <p>Created by Anuwat Pengput</p>
-                 <span class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">v1.1.0</span>
+                 <span id="app-version" class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">v1.1.0</span>
                  <p class="hidden sm:block">|</p>
                  <p>แหล่งข้อมูล Google Sheets</p>
             </div>
@@ -1570,6 +1570,10 @@
                 reportFonts = Object.fromEntries(fonts);
             }
             const headers = ['รหัส / ภาค', 'รายวิชา / ผู้รับผิดชอบ', 'สถานะ', 'เกณฑ์วิชาชีพ / ติดตาม', ...GRADE_LABELS, 'รวม'];
+            const belowC = { bold: true, color: '#9f1239', fillColor: '#ffe4e6' };
+            const incomplete = { bold: true, color: '#854d0e', fillColor: '#fef3c7' };
+            const watchGrades = { 'D+': belowC, D: belowC, F: belowC, I: incomplete };
+            const source = `CPH Grades ${document.getElementById('app-version').textContent}`;
             const body = [headers.map(text => ({ text, bold: true, color: 'white', fillColor: '#164e63', alignment: 'center' }))];
             for (const { item, result, notes, schedule, states, grades } of report.details) {
                 body.push([
@@ -1577,14 +1581,32 @@
                     { stack: [{ text: item.name, bold: true }, { text: item.teacher, color: '#334155' }, item.category] },
                     { stack: ['ลงเวลา ' + schedule, 'นำเสนอ ' + states[0], 'ส่งเกรด ' + states[1], 'ยืนยัน ' + states[2]] },
                     { stack: [{ text: result, bold: true }, { text: notes, color: '#9f1239' }] },
-                    ...grades.map(n => ({ text: String(n ?? '–'), alignment: 'center' }))
+                    ...grades.map((n, index) => ({
+                        text: String(n ?? '–'), alignment: 'center',
+                        ...(n > 0 ? watchGrades[GRADE_FIELDS[index]] : {})
+                    }))
                 ]);
             }
             const doc = {
-                pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [22, 26, 22, 34],
+                pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [22, 26, 22, 45],
+                info: { title: report.title, creator: source },
                 defaultStyle: { font: 'Kanit', fontSize: 9, lineHeight: 1.1 },
-                footer: (page, pages) => ({ columns: [report.stamp, { text: 'เครื่องหมาย – หมายถึงไม่มีข้อมูลหรือไม่ใช้เกณฑ์วิชาชีพ', width: 290 },
-                    { text: `หน้า ${page} / ${pages}`, width: 85, alignment: 'right' }], margin: [22, 8], color: '#475569' }),
+                footer: (page, pages) => ({
+                    margin: [22, 5, 22, 0], color: '#475569', fontSize: 8.5,
+                    stack: [
+                        { text: [
+                            { text: ' D+, D, F  ต่ำกว่า C ', bold: true, color: belowC.color, background: belowC.fillColor },
+                            '    ',
+                            { text: ' I  รอผลการศึกษา ', bold: true, color: incomplete.color, background: incomplete.fillColor },
+                            '    เครื่องหมาย – หมายถึงไม่มีข้อมูลหรือไม่ใช้เกณฑ์วิชาชีพ'
+                        ], margin: [0, 0, 0, 4] },
+                        { columns: [
+                            { text: `ส่งออกจาก ${source} · ระบบทบทวนเกรดและแสดงผลการศึกษา`, color: '#164e63', bold: true },
+                            { text: report.stamp, width: 'auto' },
+                            { text: `หน้า ${page} / ${pages}`, width: 72, alignment: 'right' }
+                        ] }
+                    ]
+                }),
                 content: [
                     { text: report.title, fontSize: 17, bold: true, color: '#164e63' },
                     { text: report.filters, margin: [0, 2, 0, 4] },
