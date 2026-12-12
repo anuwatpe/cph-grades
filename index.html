@@ -1577,9 +1577,12 @@
                 reportFonts = Object.fromEntries(fonts);
             }
             const headers = ['รหัส / ภาค', 'รายวิชา / ผู้รับผิดชอบ', 'สถานะ', 'เกณฑ์วิชาชีพ / ติดตาม', ...GRADE_LABELS, 'รวม'];
-            const belowC = { bold: true, color: '#9f1239', fillColor: '#ffe4e6' };
-            const incomplete = { bold: true, color: '#854d0e', fillColor: '#fef3c7' };
-            const watchGrades = { 'D+': belowC, D: belowC, F: belowC, I: incomplete };
+            const watchGrades = {
+                'D+': { bold: true, color: '#713f12', fillColor: '#fef08a' },
+                D:    { bold: true, color: '#7c2d12', fillColor: '#fdba74' },
+                F:    { bold: true, color: '#991b1b', fillColor: '#fca5a5' },
+                I:    { bold: true, color: '#5b21b6', fillColor: '#ddd6fe' }
+            };
             const body = [headers.map(text => ({ text, bold: true, color: 'white', fillColor: '#164e63', alignment: 'center' }))];
             for (const { item, result, notes, schedule, states, grades } of report.details) {
                 body.push([
@@ -1594,23 +1597,15 @@
                 ]);
             }
             const doc = {
-                pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [22, 26, 22, 45],
+                pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [22, 26, 22, 34],
                 info: { title: report.title, creator: report.source },
                 defaultStyle: { font: 'Kanit', fontSize: 9, lineHeight: 1.1 },
                 footer: (page, pages) => ({
-                    margin: [22, 5, 22, 0], color: '#475569', fontSize: 8.5,
-                    stack: [
-                        { text: [
-                            { text: ' D+, D, F  ต่ำกว่า C ', bold: true, color: belowC.color, background: belowC.fillColor },
-                            '    ',
-                            { text: ' I  รอผลการศึกษา ', bold: true, color: incomplete.color, background: incomplete.fillColor },
-                            '    เครื่องหมาย – หมายถึงไม่มีข้อมูลหรือไม่ใช้เกณฑ์วิชาชีพ'
-                        ], margin: [0, 0, 0, 4] },
-                        { columns: [
-                            { text: `ส่งออกจาก ${report.source} · ระบบทบทวนเกรดและแสดงผลการศึกษา`, color: '#164e63', bold: true },
-                            { text: report.stamp, width: 'auto' },
-                            { text: `หน้า ${page} / ${pages}`, width: 72, alignment: 'right' }
-                        ] }
+                    margin: [22, 8, 22, 0], color: '#475569', fontSize: 8.5,
+                    columns: [
+                        { text: `ส่งออกจาก ${report.source} · ระบบทบทวนเกรดและแสดงผลการศึกษา`, color: '#164e63', bold: true },
+                        { text: report.stamp, width: 'auto' },
+                        { text: `หน้า ${page} / ${pages}`, width: 72, alignment: 'right' }
                     ]
                 }),
                 content: [
