@@ -298,21 +298,7 @@
                     <span id="export-message" class="text-xs text-slate-600" role="status"></span>
                 </div>
                 <div class="px-4 pt-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs text-slate-600">คลิกชื่อวิชาเพื่อดูค่าเฉลี่ย กราฟ และประเด็นสำหรับกรรมการ</p>
-                        <button type="button" id="toggle-limits" aria-controls="review-settings" aria-expanded="false" class="inline-flex items-center gap-2 text-xs font-medium text-sky-800 hover:underline">
-                            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> ตั้งค่าเกณฑ์แจ้งเตือน
-                        </button>
-                    </div>
-                    <form id="review-settings" class="hidden mt-3 rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <label>เกรด A มากกว่า <input id="limit-a" required type="number" min="0" max="100" step="0.1" class="rounded-lg p-2 border w-20"> %</label>
-                            <label>เกรด F มากกว่า <input id="limit-f" required type="number" min="0" max="100" step="0.1" class="rounded-lg p-2 border w-20"> %</label>
-                            <button class="rounded-lg bg-sky-700 px-4 py-2 text-white" type="submit">ใช้เกณฑ์</button>
-                            <button type="button" id="reset-limits" class="text-sky-800 hover:underline">คืนค่าเริ่มต้น</button>
-                        </div>
-                        <p class="text-xs text-slate-600 mt-2">ใช้คัดกรองเพื่อพิจารณาเท่านั้น เก็บค่าไว้ในเบราว์เซอร์นี้ เกณฑ์ผ่านวิชาชีพยังคงเป็น C ขึ้นไป</p>
-                    </form>
+                    <p class="text-xs text-slate-600">คลิกชื่อวิชาเพื่อดูเกรดเฉลี่ย กราฟการกระจายเกรด และรายการที่ต้องตรวจสอบ</p>
                     <div id="review-counts" class="flex flex-wrap gap-2 mt-3"></div>
                 </div>
                 <div class="p-4 flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch text-sm">
@@ -353,7 +339,7 @@
                                 <th class="p-1 font-medium text-center bg-sky-50">C</th>
                                 <th class="p-1 font-medium text-center bg-sky-50">D+</th>
                                 <th class="p-1 font-medium text-center bg-sky-50">D</th>
-                                <th class="p-1 font-medium text-center bg-sky-50 text-danger">F</th>
+                                <th class="p-1 font-medium text-center bg-sky-50">F</th>
                                 <th class="p-1 font-medium text-center bg-sky-50 text-warning">I</th>
                                 <th class="p-1 font-medium text-center bg-sky-100 text-slate-700">รวม</th>
                             </tr>
@@ -481,9 +467,6 @@
         const GRADE_FIELDS = [...GRADE_LABELS, 'Sum'];
         const GRADE_POINTS = { A: 4, 'B+': 3.5, B: 3, 'C+': 2.5, C: 2, 'D+': 1.5, D: 1, F: 0 };
         const ENROLLMENT_FIELDS = ['ผู้ลงทะเบียน', 'จำนวนผู้ลงทะเบียน', 'จำนวนนักศึกษาลงทะเบียน', 'Enrolled'];
-        const DEFAULT_LIMITS = { A: 80, F: 10 };
-        const LIMITS_KEY = 'grace.review.limits';
-        let reviewLimits = { ...DEFAULT_LIMITS };
         let detailCourse = null;
         const CRITERIA_STATUSES = [
             { key: 'passed', label: 'ผ่าน', color: '#047857' },
@@ -1095,13 +1078,6 @@
             const weightedSum = Object.entries(GRADE_POINTS).reduce((sum, [grade, points]) => sum + g[grade] * points, 0);
             const belowC = g['D+'] + g.D + g.F;
             item.stats = { total, scored, belowC, mean: scored ? weightedSum / scored : null };
-            // Apply strict cutoffs before rounding percentages for display.
-            for (const grade of ['A', 'F']) {
-                const limit = reviewLimits[grade];
-                if (g[grade] * 1000 > Math.round(limit * 10) * total) {
-                    review[grade.toLowerCase()] = `${grade} ${gradePercent(g[grade], total)} เกิน ${limit}%`;
-                }
-            }
             if (item.category.trim() === 'วิชาชีพ' && belowC) review.professional = `ต่ำกว่า C จำนวน ${belowC} คน`;
 
             // Counts in titles may be planned seats. Never treat them as confirmed enrollment.
@@ -1112,22 +1088,16 @@
             }
         }
 
-        function reviewFilters() {
-            return [
-                { key: 'review', label: 'ประเด็นพิจารณา' },
-                { key: 'review-a', label: `A เกิน ${reviewLimits.A}%` },
-                { key: 'review-f', label: `F เกิน ${reviewLimits.F}%` },
-                { key: 'review-i', label: 'มีเกรด I' },
-                { key: 'review-professional', label: 'วิชาชีพต่ำกว่า C' },
-                { key: 'review-size', label: 'ตรวจยอดนักศึกษา' }
-            ];
-        }
+        const REVIEW_FILTERS = [
+            { key: 'review', label: 'รายการทบทวน' },
+            { key: 'review-i', label: 'มีเกรด I' },
+            { key: 'review-professional', label: 'วิชาชีพต่ำกว่า C' },
+            { key: 'review-size', label: 'ตรวจยอดนักศึกษา' }
+        ];
 
         function renderReviewCounts() {
-            const status = document.getElementById('course-status');
-            document.getElementById('review-counts').innerHTML = reviewFilters().map(({ key, label }) => {
+            document.getElementById('review-counts').innerHTML = REVIEW_FILTERS.map(({ key, label }) => {
                 const count = filteredData.filter(item => matchesView(item, key)).length;
-                status.querySelector(`option[value="${key}"]`).textContent = label;
                 const style = key === 'review' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-white text-slate-700 border-slate-200';
                 return `<button type="button" class="rounded-lg border px-3 py-1.5 text-xs disabled:opacity-60 ${style}"
                     data-view="${key}" aria-controls="course-list" ${count ? '' : 'disabled'}>
@@ -1137,41 +1107,6 @@
         }
 
         function setupCourseReview() {
-            const settings = document.getElementById('review-settings');
-            const toggle = document.getElementById('toggle-limits');
-            const limitA = document.getElementById('limit-a');
-            const limitF = document.getElementById('limit-f');
-            const valid = value => Number.isFinite(value) && value >= 0 && value <= 100;
-            try {
-                const saved = JSON.parse(localStorage.getItem(LIMITS_KEY));
-                if (valid(saved?.A) && valid(saved?.F)) reviewLimits = { A: saved.A, F: saved.F };
-            } catch { /* Storage is optional. */ }
-            function showSettings(open) {
-                settings.classList.toggle('hidden', !open);
-                toggle.setAttribute('aria-expanded', String(open));
-                limitA.value = reviewLimits.A;
-                limitF.value = reviewLimits.F;
-                if (open) limitA.focus();
-            }
-            toggle.addEventListener('click', () => showSettings(settings.classList.contains('hidden')));
-            settings.addEventListener('submit', event => {
-                event.preventDefault();
-                const A = limitA.valueAsNumber;
-                const F = limitF.valueAsNumber;
-                if (!valid(A) || !valid(F)) return;
-                reviewLimits = { A, F };
-                try { localStorage.setItem(LIMITS_KEY, JSON.stringify(reviewLimits)); } catch { /* Session only. */ }
-                courseData.forEach(analyzeCourse);
-                renderReviewCounts();
-                renderTable();
-                showSettings(false);
-                toggle.focus();
-            });
-            document.getElementById('reset-limits').addEventListener('click', () => {
-                limitA.value = DEFAULT_LIMITS.A;
-                limitF.value = DEFAULT_LIMITS.F;
-                settings.requestSubmit();
-            });
             const dialog = document.getElementById('course-detail');
             dialog.addEventListener('close', () => {
                 const index = listResults.indexOf(detailCourse);
@@ -1209,19 +1144,19 @@
                 ['ผู้มีผลเกรด', countLabel],
                 ['เกรดเฉลี่ย', stats?.mean == null ? '–' : stats.mean.toFixed(2)],
                 ['เกรด A', stats ? gradePercent(grades.A, stats.total) : '–'],
+                ['เกรด F', stats ? gradePercent(grades.F, stats.total) : '–'],
                 ['ต่ำกว่า C', stats ? gradePercent(stats.belowC, stats.total) : '–']
             ];
-            const metrics = values.map(([label, value]) => `<div class="rounded-xl bg-sky-50 p-3">
+            const metrics = values.map(([label, value]) => `<div class="rounded-xl bg-sky-50 p-3 last:col-span-2 sm:last:col-span-1">
                 <dt class="text-xs text-slate-600">${label}</dt>
                 <dd class="font-semibold text-lg sm:text-xl text-sky-900 tabular-nums">${value}</dd>
             </div>`).join('');
-            const colors = { 'D+': '#eab308', D: '#ea580c', F: '#dc2626', I: '#7c3aed' };
             const chart = stats ? GRADE_LABELS.map(grade => {
                 const count = grades[grade];
                 return `<div class="grade-line py-1">
                     <strong>${grade}</strong>
                     <span aria-hidden="true" class="rounded-full h-3 bg-slate-100">
-                        <span class="block h-full rounded-full" style="width:${100 * count / stats.total}%;background:${colors[grade] || '#0284c7'}"></span>
+                        <span class="block h-full rounded-full bg-sky-600" style="width:${100 * count / stats.total}%"></span>
                     </span>
                     <span class="text-right">${count}</span><span class="text-right">${gradePercent(count, stats.total)}</span>
                 </div>`;
@@ -1231,7 +1166,7 @@
             const criteria = item.criteria;
             const criteriaText = !criteria ? '' : criteria.label || (criteria.status === 'failed' ? 'ไม่ผ่าน' : 'ผ่าน');
             document.getElementById('detail-content').innerHTML = `
-                <dl class="grid grid-cols-2 sm:grid-cols-4 gap-2">${metrics}</dl>
+                <dl class="grid grid-cols-2 sm:grid-cols-5 gap-2">${metrics}</dl>
                 <div class="grid md:grid-cols-5 gap-5 mt-5">
                     <section class="md:col-span-3">
                         <h3 class="font-semibold">การกระจายเกรด</h3>
@@ -1243,12 +1178,11 @@
                         </div>` : `<p class="my-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">${reason}</p>`}
                     </section>
                     <section class="md:col-span-2 text-sm">
-                        <h3 class="font-semibold text-base">ประเด็นสำหรับกรรมการ</h3>
+                        <h3 class="font-semibold text-base">ประเด็นประกอบการทบทวนผลการศึกษา</h3>
                         ${alertList ? `<ul class="mt-2 rounded-xl bg-amber-50 text-amber-950 list-disc pl-7 pr-3 py-3 space-y-1">${alertList}</ul>`
-                            : `<p class="mt-2 text-slate-600">${stats ? 'ไม่พบประเด็นตามเกณฑ์ที่ตั้งไว้' : 'รอข้อมูลเพิ่มเติม'}</p>`}
+                            : `<p class="mt-2 text-slate-600">${stats ? 'ไม่มีรายการที่ต้องติดตามเพิ่มเติม' : 'รอข้อมูลเพิ่มเติม'}</p>`}
                         ${criteria ? `<p class="mt-3 font-medium">เกณฑ์วิชาชีพ · ${escapeHtml(criteriaText)}</p>` : ''}
                         <p class="mt-2 text-slate-600">${enrollment}</p>
-                        <p class="mt-3 text-xs text-slate-500">เกณฑ์แจ้งเตือน A มากกว่า ${reviewLimits.A}% หรือ F มากกว่า ${reviewLimits.F}% ใช้ประกอบการพิจารณา</p>
                     </section>
                 </div>
                 <div class="mt-4 border-t pt-3 text-xs text-slate-600">
@@ -1282,7 +1216,7 @@
             for (const { label, key } of [
                 ...METRICS, { key: 'attention', label: 'ทุกงานที่ต้องติดตาม' }, ...FOLLOW_UP,
                 { key: 'quality', label: 'ทุกรายการที่ต้องตรวจสอบ' }, ...QUALITY_CHECKS,
-                ...reviewFilters()
+                ...REVIEW_FILTERS
             ]) {
                 status.add(new Option(label, key));
             }
@@ -1647,7 +1581,7 @@
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('C')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('D+')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('D')}</td>
-                    <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs ${item.hasGrades && g.F > 0 ? 'text-danger font-bold' : ''}">${gradeText('F')}</td>
+                    <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs">${gradeText('F')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-50/30 text-xs ${item.hasGrades && g.I > 0 ? 'text-warning font-bold' : ''}">${gradeText('I')}</td>
                     <td class="p-1 border-b border-slate-100 text-center bg-sky-100/50 text-xs font-bold text-slate-700">${gradeText('Sum')}</td>
                 `;
