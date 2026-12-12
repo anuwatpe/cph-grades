@@ -92,7 +92,7 @@
                             <span id="app-name" lang="en" class="tracking-wide text-sky-300">GRACE</span>
                             <span>ระบบทบทวนเกรดและแสดงผลการศึกษา</span>
                         </h1>
-                        <p class="text-xs text-slate-300 leading-snug mt-0.5">สาขาวิชาสาธารณสุขชุมชน วิทยาลัยการสาธารณสุขสิรินธร จังหวัดขอนแก่น</p>
+                        <p class="text-xs text-slate-300 leading-snug mt-0.5"><span id="program-name">สาขาวิชาสาธารณสุขชุมชน</span> <span id="college-name">วิทยาลัยการสาธารณสุขสิรินธร จังหวัดขอนแก่น</span></p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs text-slate-300 flex-shrink-0 ml-3">
@@ -1447,7 +1447,9 @@
             return {
                 rows, details, filters, summary,
                 source: `${appName} ${document.getElementById('app-version').textContent}`,
-                title: 'รายงานทบทวนเกรดรายวิชา สบ.สสช.',
+                title: 'รายงานทบทวนเกรดรายวิชา',
+                program: `หลักสูตรสาธารณสุขศาสตรบัณฑิต ${document.getElementById('program-name').textContent}`,
+                college: document.getElementById('college-name').textContent,
                 stamp: document.getElementById('loaded-at').textContent,
                 warning: document.getElementById('source-warning-message').textContent,
                 filename: `${appName}-${localDate}`
@@ -1517,11 +1519,11 @@
                 });
             };
             summary.columns = [25, 22, 21, 22, 22, 22].map(width => ({ width }));
-            [report.title, report.filters, `ส่งออกจาก ${report.source} · ${report.stamp}`, report.warning].filter(Boolean).forEach((text, i) => {
+            [report.title, report.program, report.college, report.filters, `ส่งออกจาก ${report.source} · ${report.stamp}`, report.warning].filter(Boolean).forEach((text, i) => {
                 const row = summary.addRow([text]);
                 summary.mergeCells(row.number, 1, row.number, 6);
-                row.height = i === 0 ? 32 : 44;
-                row.getCell(1).font = { name: 'Tahoma', bold: i === 0, size: i === 0 ? 16 : 11 };
+                row.height = i === 0 ? 32 : i < 3 ? 24 : 44;
+                row.getCell(1).font = { name: 'Tahoma', bold: i < 3, size: i === 0 ? 16 : i < 3 ? 12 : 11 };
                 row.getCell(1).alignment = { wrapText: true, vertical: 'middle' };
             });
             headerStyle(summary.addRow(['รูปแบบการศึกษา', ...METRICS.map(m => m.label)]));
@@ -1617,7 +1619,9 @@
                     { columns: [
                         { width: '*', stack: [
                             { text: report.title, fontSize: 17, bold: true, color: '#164e63' },
-                            { text: report.filters, margin: [0, 2, 0, 4] },
+                            { text: report.program, fontSize: 11, bold: true, color: '#1e293b' },
+                            { text: report.college, fontSize: 10, color: '#334155' },
+                            { text: report.filters, margin: [0, 4, 0, 2] },
                             { text: report.warning, color: '#9f1239' },
                             { text: report.summary, bold: true, fontSize: 10, margin: [0, 2, 0, 4] },
                             { text: 'รายงานนี้แสดงข้อมูล ณ เวลาโหลดที่ระบุท้ายหน้า สแกน QR Code หรือคลิกชื่อ GRACE ท้ายหน้าเพื่อดูข้อมูลล่าสุด', color: '#475569' }
